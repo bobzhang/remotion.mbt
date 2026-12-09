@@ -5,6 +5,8 @@ import {
   "moonbitlang/core/encoding/base64",
   "moonbitlang/core/async",
   "moonbitlang/core/async/js_async",
+  "bobzhang/remotion/core",
+  "moonbitlang/core/cmp",
 }
 
 supported_targets = "js"

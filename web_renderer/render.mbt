@@ -61,18 +61,23 @@ fn scaled(size : Int32, scale : Double) -> Int32 raise RenderError {
 ///   pixel per frame.
 /// - `keyframe_interval_in_seconds`: how often a key frame starts, which
 ///   bounds how far a player decodes to seek.
+/// - `muted`: leave out the audio.
+/// - `audio_bitrate`: in bits per second.
 /// - `on_progress`: called after every frame.
 ///
 /// Frames are drawn by the browser from an SVG image of the frame. Images
 /// it uses (`<img>`, SVG `<image>`, CSS `url(...)`) are fetched and
 /// embedded, and so are the fonts loaded with `@fonts.load_font`; other web
 /// fonts, `<video>`, `<canvas>` and iframes are missing from the output.
+/// The `@ui.audio` elements are mixed into an AAC track at 48 kHz.
 pub async fn render_media_on_web(
   composition : @ui.Composition,
   frame_range? : (Int32, Int32),
   scale~ : Double = 1.0,
   video_bitrate? : Int32,
   keyframe_interval_in_seconds~ : Double = 5.0,
+  muted~ : Bool = false,
+  audio_bitrate~ : Int32 = 128000,
   on_progress~ : (RenderProgress) -> Unit = _ => (),
 ) -> Bytes {
   let cfg = composition.config
@@ -122,6 +127,7 @@ pub async fn render_media_on_web(
   let canvas = Canvas::new(width, height)
   let inliner = Inliner::new()
   let css = @fonts.registered_font_css()
+  let audio_frames = []
   let keyframe_every = (keyframe_interval_in_seconds * fps)
     .round()
     .to_int()
@@ -130,7 +136,9 @@ pub async fn render_media_on_web(
     if encoder_error is Some(e) {
       raise RenderError("Encoding failed: \{e}")
     }
-    canvas.draw_svg(frame_svg(composition, frame, inliner, css)).wait()
+    let node = composition.render_frame(frame)
+    audio_frames.push(node.audio_assets(frame))
+    canvas.draw_svg(frame_svg(node, cfg, inliner, css)).wait()
     let i = frame - first
     let start = (i.to_double() * 1.0e6 / fps).round()
     let end = ((i + 1).to_double() * 1.0e6 / fps).round()
@@ -150,7 +158,12 @@ pub async fn render_media_on_web(
   guard avc_config is Some(avc_config) else {
     raise RenderError("The encoder produced no decoder configuration")
   }
-  @mp4.mux_h264(avc_config~, width~, height~, fps~, samples)
+  let audio = if muted {
+    None
+  } else {
+    render_audio(audio_frames, fps~, bitrate=audio_bitrate)
+  }
+  @mp4.mux_h264(avc_config~, width~, height~, fps~, audio?, samples)
 }
 
 ///|
@@ -164,8 +177,8 @@ pub async fn render_still_on_web(
   let (frame, _) = checked_range(Some((frame, frame)), cfg.duration_in_frames)
   let canvas = Canvas::new(scaled(cfg.width, scale), scaled(cfg.height, scale))
   let svg = frame_svg(
-    composition,
-    frame,
+    composition.render_frame(frame),
+    cfg,
     Inliner::new(),
     @fonts.registered_font_css(),
   )

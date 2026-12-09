@@ -2,7 +2,7 @@
 package "bobzhang/remotion/mp4"
 
 // Values
-pub fn mux_h264(avc_config~ : Bytes, width~ : Int32, height~ : Int32, fps~ : Double, Array[Sample]) -> Bytes raise Mp4Error
+pub fn mux_h264(avc_config~ : Bytes, width~ : Int32, height~ : Int32, fps~ : Double, audio? : AacTrack, Array[Sample]) -> Bytes raise Mp4Error
 
 // Errors
 pub suberror Mp4Error {
@@ -11,6 +11,15 @@ pub suberror Mp4Error {
 pub impl Show for Mp4Error
 
 // Types and methods
+pub(all) struct AacTrack {
+  config : Bytes
+  sample_rate : Int32
+  channels : Int32
+  packets : Array[Bytes]
+  priming : Int32
+  length : Int32
+}
+
 pub(all) struct Sample {
   data : Bytes
   is_key : Bool

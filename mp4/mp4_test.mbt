@@ -19,7 +19,7 @@ fn kind(b : Bytes, i : Int32) -> String {
 
 ///|
 let containers : Array[String] = [
-  "moov", "trak", "mdia", "minf", "dinf", "stbl",
+  "moov", "trak", "mdia", "minf", "dinf", "stbl", "edts",
 ]
 
 ///|
@@ -201,4 +201,92 @@ test "invalid input" {
     content="The first sample must be a key frame",
   )
   inspect(try_mux([true], 0.0), content="Invalid fps 0")
+}
+
+///|
+test "an AAC track is interleaved a second at a time" {
+  // 2.5 s of video at 2 fps and 1.5 s of audio at 8 kHz (12 packets).
+  let audio_packets = Array::makei(12, i => Bytes::make(3, (0xA0 + i).to_byte()))
+  let file = @mp4.mux_h264(
+    avc_config=config,
+    width=64,
+    height=64,
+    fps=2.0,
+    audio={
+      config: b"\x15\x88",
+      sample_rate: 8000,
+      channels: 2,
+      packets: audio_packets,
+      priming: 1000,
+      length: 11000,
+    },
+    frames([true, false, false, false, false]),
+  )
+  let found = Map([])
+  walk(file, 0, file.length(), "", found)
+  // The second `trak` overwrites the first in `found`, so it is the audio.
+  let stbl = "moov/trak/mdia/minf/stbl"
+  let (hdlr, _) = found["moov/trak/mdia/hdlr"]
+  assert_eq(kind(file, hdlr + 16), "soun")
+  assert_true(found.contains("moov/trak/mdia/minf/smhd"))
+  assert_eq(table(file, found["\{stbl}/stts"], 2), [[12, 1024]])
+  // Chunks of 8, then 4 packets: samples starting in seconds 0 and 1.
+  assert_eq(table(file, found["\{stbl}/stsc"], 3), [[1, 8, 1], [2, 4, 1]])
+  let audio_offsets = table(file, found["\{stbl}/stco"], 1)
+  assert_eq(file[audio_offsets[0][0]], b'\xA0')
+  assert_eq(file[audio_offsets[1][0]], b'\xA8')
+  // The file goes video second 0, audio second 0, video second 1, ...
+  let (mdat, _) = found["mdat"]
+  assert_eq(audio_offsets[0][0], mdat + 8 + 10 + 11)
+  assert_eq(audio_offsets[1][0], audio_offsets[0][0] + 8 * 3 + 12 + 13)
+  // The edit skips the priming and plays 11000 samples (1375 ms).
+  assert_eq(table(file, found["moov/trak/edts/elst"], 3), [
+    [1375, 1000, 0x10000],
+  ])
+  let (mvhd, _) = found["moov/mvhd"]
+  assert_eq(u32(file, mvhd + 24), 2500) // the longer track, in ms
+  assert_eq(u32(file, mvhd + 104), 3) // next track id
+  // The sample entry carries the channels, rate and AudioSpecificConfig.
+  let (mp4a, mp4a_size) = found["\{stbl}/stsd/mp4a"]
+  assert_eq(u32(file, mp4a + 24), (2 << 16) | 16)
+  assert_eq(u32(file, mp4a + 32), 8000 << 16)
+  assert_eq(kind(file, mp4a + 40), "esds")
+  assert_eq(
+    file[mp4a + mp4a_size - 8:mp4a + mp4a_size - 6].to_owned(),
+    b"\x15\x88",
+  )
+}
+
+///|
+test "invalid audio" {
+  let try_mux = (packets : Int32, priming : Int32, length : Int32) => {
+    try
+      @mp4.mux_h264(
+        avc_config=config,
+        width=64,
+        height=64,
+        fps=30.0,
+        audio={
+          config: b"\x11\x90",
+          sample_rate: 48000,
+          channels: 2,
+          packets: Array::make(packets, b"\x00"),
+          priming,
+          length,
+        },
+        frames([true]),
+      )
+      |> ignore
+    catch {
+      e => "\{e}"
+    } noraise {
+      _ => "ok"
+    }
+  }
+  inspect(try_mux(2, 1024, 1024), content="ok")
+  inspect(try_mux(0, 0, 0), content="No audio to mux")
+  inspect(
+    try_mux(2, 1024, 1025),
+    content="The audio has 2048 samples, fewer than its priming (1024) and length (1025)",
+  )
 }

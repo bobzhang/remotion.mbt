@@ -13,6 +13,12 @@ pub const XHTML_NS : String = "http://www.w3.org/1999/xhtml"
 
 pub fn absolute_fill(style? : Array[(String, String)], attrs? : Array[(String, String)], children? : Array[Node]) -> Node
 
+pub fn audio(Ctx, String, volume? : Double, volume_at? : (Double) -> Double raise, playback_rate? : Double, trim_before? : Double, trim_after? : Double, loop_? : Bool, muted? : Bool) -> Node raise
+
+pub fn audio_settings(Element) -> AudioSettings?
+
+pub fn calculate_asset_positions(Array[Array[AudioAsset]], source_frames? : Array[Int32]) -> Array[MediaAsset]
+
 pub fn css_property(String) -> String
 
 pub fn fragment(Array[Node]) -> Node
@@ -46,6 +52,37 @@ pub fn text(String) -> Node
 // Errors
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AssetVolume {
+  Constant(Double)
+  PerFrame(Array[Double])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AudioAsset {
+  id : String
+  src : String
+  frame : Int32
+  media_frame : Double
+  volume : Double
+  playback_rate : Double
+  trim_before : Double
+  trim_after : Double?
+  loop_ : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AudioSettings {
+  id : String
+  src : String
+  media_frame : Double
+  volume : Double
+  playback_rate : Double
+  trim_before : Double
+  trim_after : Double?
+  loop_ : Bool
+}
+
 pub struct Composition {
   config : @core.VideoConfig
   component : (Ctx) -> Node raise
@@ -99,12 +136,27 @@ pub(all) enum Layout {
 }
 
 #derive(Eq, @debug.Debug)
+pub(all) struct MediaAsset {
+  id : String
+  src : String
+  start_in_video : Int32
+  duration : Int32
+  trim_left : Double
+  volume : AssetVolume
+  playback_rate : Double
+  trim_before : Double
+  trim_after : Double?
+  loop_ : Bool
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) enum Node {
   Element(Element)
   Text(String)
   Fragment(Array[Node])
   Empty
 }
+pub fn Node::audio_assets(Self, Int32) -> Array[AudioAsset]
 pub fn Node::map_resource_urls(Self, (String) -> String) -> Self
 pub fn Node::resource_urls(Self) -> Array[String]
 

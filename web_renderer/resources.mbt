@@ -50,26 +50,33 @@ fn Inliner::new() -> Inliner {
 }
 
 ///|
+/// Fetches `url`, explaining a failure as not being able to load it
+/// `purpose`.
+async fn fetch_or_raise(url : String, purpose : String) -> Response {
+  fetch_resource(url).wait() catch {
+    e => {
+      let error = "\{e}"
+      // How Chrome, Firefox and Safari report a blocked or failed request.
+      let network = ["Failed to fetch", "NetworkError", "Load failed"].iter()
+      let hint = if network.any(m => error.contains(m)) {
+        " Files from other sites can only be embedded if they allow it with CORS."
+      } else {
+        ""
+      }
+      raise RenderError(
+        "Could not load \"\{url}\" \{purpose} (\{error}).\{hint}",
+      )
+    }
+  }
+}
+
+///|
 async fn Inliner::inline(self : Inliner, node : @ui.Node) -> @ui.Node {
   for url in node.resource_urls() {
     if self.cache.contains(url) {
       continue
     }
-    let response = fetch_resource(url).wait() catch {
-      e => {
-        let error = "\{e}"
-        // How Chrome, Firefox and Safari report a blocked or failed request.
-        let network = ["Failed to fetch", "NetworkError", "Load failed"].iter()
-        let hint = if network.any(m => error.contains(m)) {
-          " Files from other sites can only be embedded if they allow it with CORS."
-        } else {
-          ""
-        }
-        raise RenderError(
-          "Could not load \"\{url}\" to embed it in the video (\{error}).\{hint}",
-        )
-      }
-    }
+    let response = fetch_or_raise(url, "to embed it in the video")
     self.cache[url] = data_url(
       response.data(),
       mime_for(url, response.content_type()),
@@ -81,14 +88,13 @@ async fn Inliner::inline(self : Inliner, node : @ui.Node) -> @ui.Node {
 ///|
 /// Renders frame `frame` as a self-contained SVG image.
 async fn frame_svg(
-  composition : @ui.Composition,
-  frame : Int32,
+  node : @ui.Node,
+  cfg : @core.VideoConfig,
   inliner : Inliner,
   css : String,
 ) -> String {
-  let cfg = composition.config
   @ui.render_to_svg(
-    inliner.inline(composition.render_frame(frame)),
+    inliner.inline(node),
     width=cfg.width,
     height=cfg.height,
     css~,

@@ -15,7 +15,7 @@ MoonBit functions instead of hooks.
 | Package | Ports | Highlights |
 | --- | --- | --- |
 | `bobzhang/remotion/core` | `remotion` (core) | `interpolate` (numbers, CSS transforms, font weights, booleans, tuples), `Easing`, `bezier`, `spring`, `measure_spring`, `interpolate_colors`, `random`, validators, and the frame math of `<Sequence>`, `<Series>`, `<Loop>` and `<Freeze>` |
-| `bobzhang/remotion/ui` | React components and `@remotion/player` | `Composition`, `Ctx` (`current_frame()`, `video_config()`), `sequence`, `series`, `loop_`, `freeze`, `absolute_fill`, `img`; `render_to_string`, `render_to_svg`; `DomRenderer` (generic over `HostNode`); on JS, the DOM host and `Player` |
+| `bobzhang/remotion/ui` | React components and `@remotion/player` | `Composition`, `Ctx` (`current_frame()`, `video_config()`), `sequence`, `series`, `loop_`, `freeze`, `absolute_fill`, `img`, `audio`; `calculate_asset_positions`; `render_to_string`, `render_to_svg`; `DomRenderer` (generic over `HostNode`); on JS, the DOM host and `Player` |
 | `bobzhang/remotion/paths` | `@remotion/paths` | `parse_path`, `get_length`, `get_point_at_length`, `get_tangent_at_length`, `evolve_path`, `interpolate_path`, `reverse_path`, `cut_path`, `warp_path`, `get_bounding_box`, … |
 | `bobzhang/remotion/shapes` | `@remotion/shapes` (`make*`) | `make_circle`, `make_rect`, `make_star`, `make_polygon`, `make_pie`, `make_heart`, `make_arrow`, … |
 | `bobzhang/remotion/noise` | `@remotion/noise` + `simplex-noise` | `noise_2d`, `noise_3d`, `noise_4d` |
@@ -23,7 +23,7 @@ MoonBit functions instead of hooks.
 | `bobzhang/remotion/transitions` | `@remotion/transitions` | `transition_series` (scenes, transitions, overlays), `linear_timing`, `spring_timing`, `transition_progress`; presentations `fade`, `slide`, `wipe`, `flip`, `cube`, `iris`, `clock_wipe`, `push_cut`, `none` |
 | `bobzhang/remotion/web_renderer` | `@remotion/web-renderer` (reimplemented, JS only) | `render_media_on_web` (H.264 MP4 via WebCodecs), `render_still_on_web` (PNG), `mount_export_button`, `download`, `object_url` |
 | `bobzhang/remotion/fonts` | `@remotion/fonts` | `load_font` (JS), `get_font_format`, and the registry of loaded fonts that exports embed |
-| `bobzhang/remotion/mp4` | (new) | `mux_h264`: a small MP4 muxer, used by `web_renderer` |
+| `bobzhang/remotion/mp4` | (new) | `mux_h264`: a small MP4 muxer (H.264 video, optional AAC audio), used by `web_renderer` |
 
 ## Animating values
 
@@ -121,8 +121,8 @@ fn on_click(composition : @ui.Composition) -> Unit {
 }
 ```
 
-Options: `frame_range`, `scale`, `video_bitrate` and
-`keyframe_interval_in_seconds`. `render_still_on_web` returns one frame as a
+Options: `frame_range`, `scale`, `video_bitrate`,
+`keyframe_interval_in_seconds`, `muted` and `audio_bitrate`. `render_still_on_web` returns one frame as a
 PNG, and `mount_export_button` adds a ready-made "Export MP4" button with
 progress and a preview.
 
@@ -143,7 +143,38 @@ images:
 - `backface-visibility` is ignored, and a 3D-transformed layer that reaches
   behind the camera is dropped. The `flip` and `cube` transitions hide
   turned-away scenes explicitly, so they export correctly;
-- there is no audio.
+- the audio is mixed as described below.
+
+### Audio
+
+`@ui.audio` plays a sound file from where it appears in the timeline, like
+Remotion's `<Audio>`:
+
+```moonbit nocheck
+fn scene(ctx : @ui.Ctx) -> @ui.Node raise {
+  @ui.fragment([
+    // Loops for as long as the scene lasts, fading in over 15 frames.
+    @ui.audio(ctx, "music.mp3", loop_=true, volume_at=f => (f / 15.0).min(1.0)),
+    // A sound effect 2 seconds in.
+    @ui.sequence(ctx, from=60.0, render=ctx => @ui.audio(ctx, "whoosh.wav")),
+  ])
+}
+```
+
+Its options are `volume` or `volume_at` (a function of the frame),
+`playback_rate`, `trim_before` / `trim_after` (in frames), `loop_` and
+`muted`; sequences shift, cut and speed it up like any other content. The
+`Player` plays these elements in step with the picture (browsers only play
+sound after a click, so a page with sound should not autoplay).
+
+When exporting, each frame reports which audio plays, from where and how
+loud. `calculate_asset_positions` (ported from Remotion's renderer) joins
+those reports into segments, and `render_media_on_web` fetches and decodes
+the files, mixes them at 48 kHz in MoonBit, encodes AAC with WebCodecs and
+adds it to the MP4, skipping the encoder's delay with an edit list so the
+sound stays in step. Differences from Remotion: a speed change also changes
+the pitch, volumes above 1 are capped at 1 in the `Player`, and a browser
+that cannot encode AAC with WebCodecs can only export with `muted=true`.
 
 ### Fonts
 
@@ -171,6 +202,8 @@ Live: **https://bobzhang.github.io/remotion.mbt/** (built from `main` by
 `.github/workflows/pages.yml`; run `scripts/build-site.sh` to build it
 locally into `_site/`).
 
+- `examples/audio`: a looping beat with fades, sound effects on cue and a
+  chime, mixed into the export.
 - `examples/media`: two web fonts, SVG and PNG images, SVG `<image>`
   elements and a tiled CSS background, all of which survive exporting.
 - `examples/hello`: a small three-scene video (spring title, noise-driven dots
@@ -206,14 +239,16 @@ semantics (`Math.round`, `ToInt32`, `parseFloat`, `Number()`, `toFixed`,
 JavaScript engine, so results match bit for bit on every backend; the pure
 packages also pass on `wasm-gc`.
 
-The only JavaScript glue is in `ui`: one-line bindings for the DOM and the
-browser's clock, and `Math.random` for `random_unseeded`. The renderer
+The JavaScript glue is small and kept to bindings: in `ui`, the DOM, the
+browser's clock, `<audio>` syncing and `Math.random` for `random_unseeded`;
+in `fonts` and `web_renderer`, `fetch`, `FontFace`, canvas and WebCodecs. The renderer
 itself is plain MoonBit, generic over a `HostNode` trait that the DOM
 implements, so you can render into other trees too.
 
 Not ported: the React reconciler itself, Studio, the renderer/Lambda
 pipeline (Chrome + FFmpeg; `web_renderer` covers rendering in the
-browser, video only), media tags (`<Video>`, `<Audio>`),
+browser), `<Video>` and `<OffthreadVideo>`, pitch-preserving speed
+changes and `toneFrequency`,
 `@remotion/google-fonts`, and
 the transitions that need the experimental HTML-in-canvas API (WebGL shaders
 such as `crosswarp`, `dissolve`, `ripple`, `film_burn`, `zoom_in_out`,

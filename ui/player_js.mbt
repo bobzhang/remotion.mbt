@@ -32,6 +32,45 @@ extern "js" fn js_set_input_value(el : DomNode, v : String) -> Unit =
   #|(el, v) => { el.value = v }
 
 ///|
+/// Keeps the `<audio>` elements made by `audio` in step with the player:
+/// playing from where the frame says, at its speed and volume, or paused.
+/// Elements that left the tree since the last call are paused, since a
+/// detached element keeps playing.
+extern "js" fn js_sync_audio(
+  stage : DomNode,
+  playing : Bool,
+  fps : Double,
+  rate : Double,
+) -> Unit =
+  #|(stage, playing, fps, rate) => {
+  #|  const current = [...stage.querySelectorAll('audio[data-remotion-audio]')];
+  #|  for (const el of stage.__remotionAudio ?? []) {
+  #|    if (!current.includes(el)) el.pause();
+  #|  }
+  #|  stage.__remotionAudio = current;
+  #|  for (const el of current) {
+  #|    if (!playing) { el.pause(); continue; }
+  #|    const num = (name, fallback) => el.hasAttribute(name) ? Number(el.getAttribute(name)) : fallback;
+  #|    const trimBefore = num('data-trim-before', 0) / fps;
+  #|    const trimAfter = num('data-trim-after', Infinity) / fps;
+  #|    const end = Math.min(trimAfter, Number.isFinite(el.duration) ? el.duration : Infinity);
+  #|    let target = num('data-media-frame', 0) / fps;
+  #|    if (el.hasAttribute('data-loop') && Number.isFinite(end) && end > trimBefore && target >= end) {
+  #|      target = trimBefore + (target - trimBefore) % (end - trimBefore);
+  #|    }
+  #|    // A loop of the whole file can loop natively, without a gap.
+  #|    el.loop = el.hasAttribute('data-loop') && trimBefore === 0 && trimAfter === Infinity;
+  #|    el.volume = Math.min(1, num('data-volume', 1));
+  #|    const speed = Math.min(16, Math.max(0.0625, num('data-playback-rate', 1) * rate));
+  #|    if (el.playbackRate !== speed) el.playbackRate = speed;
+  #|    if (target >= end) { el.pause(); continue; }
+  #|    // Seek only when it has drifted: seeking interrupts the sound.
+  #|    if (Math.abs(el.currentTime - target) > 0.25) el.currentTime = target;
+  #|    if (el.paused) el.play().catch(() => {});
+  #|  }
+  #|}
+
+///|
 /// An interactive player for a composition, like `@remotion/player`.
 pub struct Player {
   composition : Composition
@@ -212,6 +251,12 @@ fn Player::draw(self : Player) -> Unit {
     }
   }
   self.renderer.render(node)
+  js_sync_audio(
+    self.stage,
+    self.playing,
+    self.composition.config.fps,
+    self.playback_rate,
+  )
   if self.controls is Some(controls) {
     controls.render(self.controls_view())
   }
@@ -327,6 +372,7 @@ pub fn Player::toggle(self : Player) -> Unit {
 pub fn Player::destroy(self : Player) -> Unit {
   self.playing = false
   self.generation += 1
+  js_sync_audio(self.stage, false, 1.0, 1.0)
   for f in self.cleanup {
     f()
   }

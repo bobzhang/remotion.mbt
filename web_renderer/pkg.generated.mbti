@@ -17,7 +17,7 @@ pub fn mount_export_button(@ui.DomNode, @ui.Composition, filename? : String, on_
 
 pub fn object_url(Bytes, mime~ : String) -> String
 
-pub async fn render_media_on_web(@ui.Composition, frame_range? : (Int32, Int32), scale? : Double, video_bitrate? : Int32, keyframe_interval_in_seconds? : Double, on_progress? : (RenderProgress) -> Unit) -> Bytes
+pub async fn render_media_on_web(@ui.Composition, frame_range? : (Int32, Int32), scale? : Double, video_bitrate? : Int32, keyframe_interval_in_seconds? : Double, muted? : Bool, audio_bitrate? : Int32, on_progress? : (RenderProgress) -> Unit) -> Bytes
 
 pub async fn render_still_on_web(@ui.Composition, frame~ : Int32, scale? : Double) -> Bytes
 

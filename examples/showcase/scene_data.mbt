@@ -64,7 +64,7 @@ fn label(
 fn rings(ctx : @ui.Ctx) -> @ui.Node raise {
   let ease = @core.Easing::bezier(0.65, 0, 0.35, 1)
   let stats : Array[(String, Double, String, Double)] = [
-    ("tests passing", 771, "", 1.0),
+    ("tests passing", 788, "", 1.0),
     ("packages", 10, "", 0.75),
     ("bit-identical", 100, "%", 1.0),
   ]
