@@ -74,15 +74,23 @@ Inline render closures that call raising functions should be written as
 arrow functions (`ctx => ...`), which infer `raise`; `let`-bound closures need
 an explicit `fn(ctx) raise { ... }`.
 
-## Demo
+## Demos
 
-`examples/hello` is a three-scene video (spring title, noise-driven dots in a
-`loop_`, staggered bar springs) played by `Player`:
+- `examples/hello`: a small three-scene video (spring title, noise-driven dots
+  in a `loop_`, staggered bar springs).
+- `examples/showcase`: a 29-second, six-scene video that uses every package:
+  - an emblem that draws itself (`evolve_path`, `get_point_at_length`);
+  - shapes from `@remotion/shapes` morphing with `interpolate_path`;
+  - a 420-particle simplex-noise flow field;
+  - a synthwave scene with a 3D grid floor built with `make_transform`;
+  - a dashboard with `make_pie` rings, springing bars and a self-drawing
+    spring curve;
+  - a warp-speed outro.
 
 ```bash
 moon build --target js
 python3 -m http.server 8765
-# open http://localhost:8765/examples/hello/index.html
+# open http://localhost:8765/examples/showcase/index.html
 ```
 
 ## Fidelity

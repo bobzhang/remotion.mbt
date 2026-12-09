@@ -1,0 +1,13 @@
+import {
+  "bobzhang/remotion/core",
+  "bobzhang/remotion/ui",
+  "bobzhang/remotion/noise",
+  "bobzhang/remotion/paths",
+  "bobzhang/remotion/shapes",
+  "bobzhang/remotion/animation_utils" @au,
+  "moonbitlang/core/math",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
