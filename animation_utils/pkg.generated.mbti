@@ -1,0 +1,143 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/animation_utils"
+
+import {
+  "bobzhang/remotion/core",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn interpolate_styles(Double, ArrayView[Double], ArrayView[Array[(String, CssValue)]], easing? : @core.Easing, easings? : Array[@core.Easing], extrapolate_left? : @core.Extrapolate, extrapolate_right? : @core.Extrapolate, posterize? : Double) -> Array[(String, CssValue)] raise @core.RemotionError
+
+pub fn make_transform(ArrayView[String]) -> String
+
+pub fn matrix(Double, Double, Double, Double, Double, Double) -> String raise @core.RemotionError
+
+pub fn matrix3d(Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double, Double) -> String raise @core.RemotionError
+
+pub fn perspective(CssValue, unit? : LengthUnit) -> String raise @core.RemotionError
+
+pub fn rotate(CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn rotate3d(Double, Double, Double, CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn rotate_x(CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn rotate_y(CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn rotate_z(CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn scale(Double, y? : Double) -> String raise @core.RemotionError
+
+pub fn scale3d(Double, Double, Double) -> String raise @core.RemotionError
+
+pub fn scale_x(Double) -> String raise @core.RemotionError
+
+pub fn scale_y(Double) -> String raise @core.RemotionError
+
+pub fn scale_z(Double) -> String raise @core.RemotionError
+
+pub fn skew(CssValue, angle_y? : CssValue, unit_x? : AngleUnit, unit_y? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn skew_x(CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn skew_y(CssValue, unit? : AngleUnit) -> String raise @core.RemotionError
+
+pub fn translate(CssValue, y? : CssValue, unit_x? : LengthPercentageUnit, unit_y? : LengthPercentageUnit) -> String raise @core.RemotionError
+
+pub fn translate3d(CssValue, CssValue, CssValue, unit_x? : LengthPercentageUnit, unit_y? : LengthPercentageUnit, unit_z? : LengthUnit) -> String raise @core.RemotionError
+
+pub fn translate_x(CssValue, unit? : LengthPercentageUnit) -> String raise @core.RemotionError
+
+pub fn translate_y(CssValue, unit? : LengthPercentageUnit) -> String raise @core.RemotionError
+
+pub fn translate_z(CssValue, unit? : LengthUnit) -> String raise @core.RemotionError
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum AngleUnit {
+  Rad
+  Deg
+  Grad
+  Turn
+}
+pub fn AngleUnit::to_css(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum CssValue {
+  Num(Double)
+  Str(String)
+}
+pub impl Show for CssValue
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LengthPercentageUnit {
+  Percent
+  Px
+  Em
+  Rem
+  Pt
+  Cap
+  Ch
+  Ex
+  Ic
+  Lh
+  Rlh
+  Vmax
+  Vmin
+  Vb
+  Vi
+  Cqw
+  Vh
+  Vw
+  Cqh
+  Cqi
+  Cqb
+  Cqmin
+  Cqmax
+  Cm
+  Mm
+  Q
+  In
+  Pc
+}
+pub fn LengthPercentageUnit::to_css(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum LengthUnit {
+  Px
+  Em
+  Rem
+  Pt
+  Cap
+  Ch
+  Ex
+  Ic
+  Lh
+  Rlh
+  Vmax
+  Vmin
+  Vb
+  Vi
+  Cqw
+  Vh
+  Vw
+  Cqh
+  Cqi
+  Cqb
+  Cqmin
+  Cqmax
+  Cm
+  Mm
+  Q
+  In
+  Pc
+}
+pub fn LengthUnit::to_css(Self) -> String
+
+// Type aliases
+pub type Style = Array[(String, CssValue)]
+
+// Traits

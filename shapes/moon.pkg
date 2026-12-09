@@ -1,0 +1,15 @@
+import {
+  "bobzhang/remotion/paths",
+  "moonbitlang/core/math",
+  "moonbitlang/core/double",
+}
+
+import {
+  "bobzhang/remotion/paths",
+  "moonbitlang/core/math",
+  "moonbitlang/core/string",
+} for "test"
+
+options(
+  targets: { "reference_test.mbt": [ "js" ] },
+)

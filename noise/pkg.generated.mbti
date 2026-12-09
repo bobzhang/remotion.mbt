@@ -1,0 +1,34 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/noise"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn build_permutation_table(() -> Double) -> FixedArray[Int32]
+
+pub fn create_noise_2d(() -> Double) -> (Double, Double) -> Double
+
+pub fn create_noise_3d(() -> Double) -> (Double, Double, Double) -> Double
+
+pub fn create_noise_4d(() -> Double) -> (Double, Double, Double, Double) -> Double
+
+pub fn noise_2d(NoiseSeed, Double, Double) -> Double
+
+pub fn noise_3d(NoiseSeed, Double, Double, Double) -> Double
+
+pub fn noise_4d(NoiseSeed, Double, Double, Double, Double) -> Double
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash, @debug.Debug)
+pub(all) enum NoiseSeed {
+  SeedStr(String)
+  SeedNum(Double)
+}
+
+// Type aliases
+
+// Traits

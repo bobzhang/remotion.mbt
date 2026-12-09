@@ -1,0 +1,138 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/paths"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn center_path(StringView, target? : Point) -> String raise PathError
+
+pub fn cut_path(StringView, Double) -> String raise PathError
+
+pub fn debug_path(StringView) -> Array[DebugInstruction] raise PathError
+
+pub fn evolve_path(Double, StringView) -> EvolvedPath raise PathError
+
+pub fn extend_view_box(StringView, Double) -> String raise PathError
+
+pub fn get_bounding_box(StringView) -> BoundingBox raise PathError
+
+pub fn get_bounding_box_from_instructions(ArrayView[Instruction]) -> BoundingBox raise PathError
+
+pub fn get_instruction_index_at_length(StringView, Double) -> InstructionAtLength raise PathError
+
+pub fn get_length(StringView) -> Double raise PathError
+
+pub fn get_point_at_length(StringView, Double) -> Point? raise PathError
+
+pub fn get_subpaths(StringView) -> Array[String] raise PathError
+
+pub fn get_tangent_at_length(StringView, Double) -> Point? raise PathError
+
+pub fn interpolate_path(Double, String, String) -> String raise PathError
+
+pub fn interpolate_paths(Double, ArrayView[Double], ArrayView[String], easing? : InterpolateEasing, extrapolate_left? : ExtrapolateType, extrapolate_right? : ExtrapolateType, posterize? : Double) -> String raise PathError
+
+pub fn normalize_instructions(ArrayView[Instruction]) -> Array[Instruction]
+
+pub fn normalize_path(StringView) -> String raise PathError
+
+pub fn parse_path(StringView) -> Array[Instruction] raise PathError
+
+pub fn reduce_instructions(ArrayView[Instruction]) -> Array[Instruction]
+
+pub fn reset_path(StringView) -> String raise PathError
+
+pub fn reverse_path(StringView) -> String raise PathError
+
+pub fn scale_path(StringView, Double, Double) -> String raise PathError
+
+pub fn serialize_instructions(ArrayView[Instruction]) -> String
+
+pub fn translate_path(StringView, Double, Double) -> String raise PathError
+
+pub fn warp_path(StringView, (Point) -> Point, interpolation_threshold? : Double) -> String raise PathError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror PathError {
+  PathError(String)
+}
+pub impl Show for PathError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BoundingBox {
+  x1 : Double
+  y1 : Double
+  x2 : Double
+  y2 : Double
+  view_box : String
+  width : Double
+  height : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DebugInstruction {
+  d : String
+  color : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct EvolvedPath {
+  stroke_dasharray : String
+  stroke_dashoffset : Double
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum ExtrapolateType {
+  Extend
+  Clamp
+  Wrap
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Instruction {
+  M(x~ : Double, y~ : Double)
+  L(x~ : Double, y~ : Double)
+  H(x~ : Double)
+  V(y~ : Double)
+  C(cp1x~ : Double, cp1y~ : Double, cp2x~ : Double, cp2y~ : Double, x~ : Double, y~ : Double)
+  S(cpx~ : Double, cpy~ : Double, x~ : Double, y~ : Double)
+  Q(cpx~ : Double, cpy~ : Double, x~ : Double, y~ : Double)
+  T(x~ : Double, y~ : Double)
+  A(rx~ : Double, ry~ : Double, x_axis_rotation~ : Double, large_arc_flag~ : Bool, sweep_flag~ : Bool, x~ : Double, y~ : Double)
+  Z
+  RelM(dx~ : Double, dy~ : Double)
+  RelL(dx~ : Double, dy~ : Double)
+  RelH(dx~ : Double)
+  RelV(dy~ : Double)
+  RelC(cp1dx~ : Double, cp1dy~ : Double, cp2dx~ : Double, cp2dy~ : Double, dx~ : Double, dy~ : Double)
+  RelS(cpdx~ : Double, cpdy~ : Double, dx~ : Double, dy~ : Double)
+  RelQ(cpdx~ : Double, cpdy~ : Double, dx~ : Double, dy~ : Double)
+  RelT(dx~ : Double, dy~ : Double)
+  RelA(rx~ : Double, ry~ : Double, x_axis_rotation~ : Double, large_arc_flag~ : Bool, sweep_flag~ : Bool, dx~ : Double, dy~ : Double)
+}
+pub fn Instruction::type_name(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct InstructionAtLength {
+  index : Int32
+  length_into_instruction : Double
+}
+
+pub(all) enum InterpolateEasing {
+  Single((Double) -> Double)
+  PerSegment(Array[(Double) -> Double])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Point {
+  x : Double
+  y : Double
+}
+
+// Type aliases
+
+// Traits

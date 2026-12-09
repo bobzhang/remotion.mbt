@@ -1,0 +1,59 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/shapes"
+
+import {
+  "bobzhang/remotion/paths",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn make_arrow(length? : Double, head_width? : Double, head_length? : Double, shaft_width? : Double, direction? : Direction, corner_radius? : Double) -> ShapeInfo raise ShapeError
+
+pub fn make_callout(width? : Double, height? : Double, pointer_length? : Double, pointer_base_width? : Double, pointer_position? : Double, pointer_direction? : Direction, edge_roundness? : Double, corner_radius? : Double) -> ShapeInfo raise ShapeError
+
+pub fn make_circle(radius~ : Double) -> ShapeInfo
+
+pub fn make_ellipse(rx~ : Double, ry~ : Double) -> ShapeInfo
+
+pub fn make_heart(height~ : Double, aspect_ratio? : Double, bottom_roundness_adjustment? : Double, depth_adjustment? : Double) -> ShapeInfo
+
+pub fn make_pie(radius~ : Double, progress~ : Double, close_path? : Bool, counter_clockwise? : Bool, rotation? : Double) -> ShapeInfo
+
+pub fn make_polygon(points~ : Int32, radius~ : Double, edge_roundness? : Double, corner_radius? : Double) -> ShapeInfo raise ShapeError
+
+pub fn make_rect(width~ : Double, height~ : Double, edge_roundness? : Double, corner_radius? : Double) -> ShapeInfo raise ShapeError
+
+pub fn make_spark(width~ : Double, height~ : Double, edge_roundness? : Double, corner_radius? : Double) -> ShapeInfo
+
+pub fn make_star(points~ : Int32, inner_radius~ : Double, outer_radius~ : Double, edge_roundness? : Double, corner_radius? : Double) -> ShapeInfo raise ShapeError
+
+pub fn make_triangle(length~ : Double, direction? : Direction, edge_roundness? : Double, corner_radius? : Double) -> ShapeInfo raise ShapeError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror ShapeError {
+  ShapeError(String)
+}
+pub impl Show for ShapeError
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Direction {
+  Up
+  Down
+  Left
+  Right
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ShapeInfo {
+  path : String
+  width : Double
+  height : Double
+  transform_origin : String
+  instructions : Array[@paths.Instruction]
+}
+
+// Type aliases
+
+// Traits

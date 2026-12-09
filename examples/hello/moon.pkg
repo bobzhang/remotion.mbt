@@ -1,0 +1,9 @@
+import {
+  "bobzhang/remotion/core",
+  "bobzhang/remotion/ui",
+  "bobzhang/remotion/noise",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

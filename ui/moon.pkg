@@ -1,0 +1,12 @@
+import {
+  "bobzhang/remotion/core",
+  "moonbitlang/core/double",
+}
+
+options(
+  targets: { "dom_js.mbt": [ "js" ], "player_js.mbt": [ "js" ] },
+)
+
+import {
+  "moonbitlang/core/double",
+} for "test"

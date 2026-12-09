@@ -1,0 +1,243 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/core"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn bezier(Double, Double, Double, Double) -> ((Double) -> Double) raise RemotionError
+
+pub let color_names : Map[String, UInt32]
+
+pub fn freeze_position(TimelinePosition, Double) -> TimelinePosition
+
+pub fn interpolate(Double, ArrayView[Double], ArrayView[Double], easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, extrapolate? : Extrapolate, output? : InterpolateOutput, posterize? : Double) -> Double raise RemotionError
+
+pub fn interpolate_colors(Double, ArrayView[Double], ArrayView[String], easing? : Easing, easings? : Array[Easing], posterize? : Double) -> String raise RemotionError
+
+pub fn interpolate_font_weight(Double, ArrayView[Double], ArrayView[String], easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, extrapolate? : Extrapolate, posterize? : Double) -> Double raise RemotionError
+
+pub fn interpolate_string(Double, ArrayView[Double], ArrayView[String], easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, output? : InterpolateOutput, output_type? : OutputType, posterize? : Double) -> String raise RemotionError
+
+pub fn interpolate_tuple(Double, ArrayView[Double], ArrayView[Array[Double]], easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, output? : InterpolateOutput, posterize? : Double) -> Array[Double] raise RemotionError
+
+pub fn interpolate_value(Double, ArrayView[Double], ArrayView[InterpolateValue], options? : InterpolateOptions) -> InterpolateValue raise RemotionError
+
+pub fn js_join_numbers(ArrayView[Double], sep? : String) -> String
+
+pub fn js_math_random() -> Double
+
+pub fn js_number_of_string(String) -> Double
+
+pub fn js_number_to_string(Double) -> String
+
+pub fn js_parse_float(String) -> Double
+
+pub fn js_round(Double) -> Double
+
+pub fn js_sign(Double) -> Double
+
+pub fn js_split_whitespace(String) -> Array[String]
+
+pub fn js_to_fixed_number(Double, Int32) -> Double
+
+pub fn js_trim(String) -> String
+
+pub fn loop_layout(TimelinePosition, duration_in_frames~ : Double, times? : Double, playback_rate? : Double) -> (Double, Int32)? raise RemotionError
+
+pub fn measure_spring(fps~ : Double, config? : SpringConfig, threshold? : Double) -> Double raise RemotionError
+
+pub fn normalize_color(String) -> UInt32 raise RemotionError
+
+pub fn normalize_number(Double) -> Double
+
+pub fn prepare_numeric_interpolation(Array[Double], Array[Double], options? : InterpolateOptions) -> ((Double) -> Double) raise RemotionError
+
+pub fn process_color(String) -> UInt32 raise RemotionError
+
+pub fn random(String) -> Double
+
+pub fn random_num(Double) -> Double
+
+pub fn random_unseeded() -> Double
+
+pub fn resolve_sequence_duration(Double, Double, Bool) -> Double
+
+pub fn sequence_boundary_tolerance(absolute_frame~ : Double, cumulated_from~ : Double, from~ : Double, parent_playback_rate~ : Double, duration_in_frames~ : Double) -> Double
+
+pub fn sequence_timing(TimelinePosition, from? : Double, duration_in_frames? : Double, playback_rate? : Double, trim_before? : Double, loop_? : Bool, freeze? : Double, width? : Int32, height? : Int32) -> SequenceTiming raise RemotionError
+
+pub fn series_starts(ArrayView[SeriesEntry]) -> Array[Double] raise RemotionError
+
+pub fn spring(frame~ : Double, fps~ : Double, config? : SpringConfig, from? : Double, to? : Double, duration_in_frames? : Double, duration_rest_threshold? : Double, delay? : Double, reverse? : Bool) -> Double raise RemotionError
+
+pub fn spring_calculation(frame~ : Double, fps~ : Double, config? : SpringConfig) -> SpringAnimationNode raise RemotionError
+
+pub fn to_int32(Double) -> Int32
+
+pub fn to_uint32(Double) -> Double
+
+pub fn uint32_of_int(Int32) -> Double
+
+pub fn validate_dimension(Double, String, String) -> Unit raise RemotionError
+
+pub fn validate_duration_in_frames(Double, String, Bool) -> Unit raise RemotionError
+
+pub fn validate_fps(Double, String, Bool) -> Unit raise RemotionError
+
+pub fn validate_frame(frame~ : Double, duration_in_frames~ : Double, allow_floats~ : Bool) -> Unit raise RemotionError
+
+pub fn validate_freeze_frame(Double) -> Unit raise RemotionError
+
+pub fn validate_spring_duration(Double?) -> Unit raise RemotionError
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror RemotionError {
+  TypeError(String)
+  RangeError(String)
+  Error(String)
+}
+pub fn RemotionError::message(Self) -> String
+pub impl Show for RemotionError
+
+// Types and methods
+pub struct Easing {
+  f : (Double) -> Double
+  should_extend_right : Bool
+  // private fields
+}
+pub fn Easing::apply(Self, Double) -> Double
+pub fn Easing::back(s? : Double) -> Self
+pub fn Easing::bezier(Double, Double, Double, Double) -> Self raise RemotionError
+pub fn Easing::bounce() -> Self
+pub fn Easing::circle() -> Self
+pub fn Easing::cubic() -> Self
+pub fn Easing::ease() -> Self
+pub fn Easing::elastic(bounciness? : Double) -> Self
+pub fn Easing::exp() -> Self
+pub fn Easing::in_(Self) -> Self
+pub fn Easing::in_out(Self) -> Self
+pub fn Easing::is_step1(Self) -> Bool
+pub fn Easing::linear() -> Self
+pub fn Easing::new((Double) -> Double, should_extend_right? : Bool) -> Self
+pub fn Easing::out(Self) -> Self
+pub fn Easing::poly(Double) -> Self
+pub fn Easing::quad() -> Self
+pub fn Easing::sin() -> Self
+pub fn Easing::spring(damping? : Double, mass? : Double, stiffness? : Double, overshoot_clamping? : Bool, allow_tail? : Bool, duration_rest_threshold? : Double) -> Self
+pub fn Easing::step0() -> Self
+pub fn Easing::step1() -> Self
+
+pub(all) enum EasingOption {
+  Single(Easing)
+  PerSegment(Array[Easing])
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Extrapolate {
+  Extend
+  Identity
+  Clamp
+  Wrap
+}
+
+pub(all) struct InterpolateOptions {
+  easing : EasingOption?
+  extrapolate_left : Extrapolate?
+  extrapolate_right : Extrapolate?
+  output : InterpolateOutput?
+  output_type : OutputType?
+  posterize : Double?
+}
+pub fn InterpolateOptions::new(easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, extrapolate? : Extrapolate, output? : InterpolateOutput, output_type? : OutputType, posterize? : Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InterpolateOutput {
+  Linear
+  PerceptualScale
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InterpolateValue {
+  Num(Double)
+  Str(String)
+  Bool(Bool)
+  Tuple(Array[Double])
+}
+pub impl Show for InterpolateValue
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OutputType {
+  FontWeight
+  Scale
+  Translate
+  Rotate
+  TransformOrigin
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SequenceContext {
+  playback_rate : Double
+  cumulated_from : Double
+  relative_from : Double
+  cumulated_negative_from : Double
+  duration_in_frames : Double
+  width : Int32?
+  height : Int32?
+}
+
+#derive(@debug.Debug)
+pub(all) struct SequenceTiming {
+  visible : Bool
+  current_frame : Double
+  child : TimelinePosition
+  loop_iteration : Int32
+}
+
+#derive(@debug.Debug)
+pub(all) struct SeriesEntry {
+  duration_in_frames : Double
+  offset : Double
+  playback_rate : Double
+}
+
+#derive(@debug.Debug)
+pub(all) struct SpringAnimationNode {
+  last_timestamp : Double
+  to_value : Double
+  current : Double
+  velocity : Double
+  prev_position : Double
+}
+
+pub(all) struct SpringConfig {
+  damping : Double?
+  mass : Double?
+  stiffness : Double?
+  overshoot_clamping : Bool?
+}
+pub fn SpringConfig::default() -> Self
+pub fn SpringConfig::new(damping? : Double, mass? : Double, stiffness? : Double, overshoot_clamping? : Bool) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TimelinePosition {
+  absolute_frame : Double
+  sequence : SequenceContext?
+  composition_duration : Double
+}
+pub fn TimelinePosition::current_frame(Self) -> Double
+
+#derive(Eq, @debug.Debug)
+pub(all) struct VideoConfig {
+  id : String
+  width : Int32
+  height : Int32
+  fps : Double
+  duration_in_frames : Int32
+}
+
+// Type aliases
+
+// Traits

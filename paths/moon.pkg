@@ -1,0 +1,14 @@
+import {
+  "moonbitlang/core/string",
+  "moonbitlang/core/math",
+  "moonbitlang/core/double",
+  "moonbitlang/core/bigint",
+}
+
+import {
+  "moonbitlang/core/math",
+} for "test"
+
+options(
+  targets: { "reference_test.mbt": [ "js" ] },
+)

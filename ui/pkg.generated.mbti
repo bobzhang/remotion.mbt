@@ -1,0 +1,133 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/ui"
+
+import {
+  "bobzhang/remotion/core",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn absolute_fill(style? : Array[(String, String)], attrs? : Array[(String, String)], children? : Array[Node]) -> Node
+
+pub fn css_property(String) -> String
+
+pub fn fragment(Array[Node]) -> Node
+
+pub fn freeze(Ctx, Double, active? : Bool, render~ : (Ctx) -> Node raise?) -> Node raise
+
+pub fn h(String, attrs? : Array[(String, String)], style? : Array[(String, String)], children? : Array[Node]) -> Node
+
+pub fn iframe(String, style? : Array[(String, String)], attrs? : Array[(String, String)]) -> Node
+
+pub fn img(String, style? : Array[(String, String)], attrs? : Array[(String, String)]) -> Node
+
+pub fn loop_(Ctx, duration_in_frames~ : Double, times? : Double, playback_rate? : Double, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Node raise
+
+pub fn merge_style(Array[(String, String)], Array[(String, String)]) -> Array[(String, String)]
+
+pub fn query_selector(String) -> DomNode
+
+pub fn render_to_string(Node) -> String
+
+pub fn sequence(Ctx, from? : Double, duration_in_frames? : Double, playback_rate? : Double, trim_before? : Double, loop_? : Bool, freeze? : Double, width? : Int32, height? : Int32, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Node raise
+
+pub fn series(Ctx, Array[SeriesItem]) -> Node raise
+
+pub fn style_to_string(Array[(String, String)]) -> String
+
+pub fn text(String) -> Node
+
+// Errors
+
+// Types and methods
+pub struct Composition {
+  config : @core.VideoConfig
+  component : (Ctx) -> Node raise
+}
+pub fn Composition::new(id~ : String, width~ : Int32, height~ : Int32, fps~ : Double, duration_in_frames~ : Int32, (Ctx) -> Node raise?) -> Self raise @core.RemotionError
+pub fn Composition::render_frame(Self, Int32) -> Node raise
+pub fn Composition::render_still(Self, Int32) -> String raise
+
+pub struct Ctx {
+  pos : @core.TimelinePosition
+  config : @core.VideoConfig
+  loop_iteration : Int32?
+}
+pub fn Ctx::absolute_frame(Self) -> Double
+pub fn Ctx::current_frame(Self) -> Double
+pub fn Ctx::interpolate(Self, ArrayView[Double], ArrayView[Double], easing? : @core.Easing, easings? : Array[@core.Easing], extrapolate_left? : @core.Extrapolate, extrapolate_right? : @core.Extrapolate, extrapolate? : @core.Extrapolate, output? : @core.InterpolateOutput, posterize? : Double) -> Double raise @core.RemotionError
+pub fn Ctx::loop_iteration(Self) -> Int32?
+pub fn Ctx::root(@core.VideoConfig, Double) -> Self
+pub fn Ctx::spring(Self, config? : @core.SpringConfig, from? : Double, to? : Double, duration_in_frames? : Double, duration_rest_threshold? : Double, delay? : Double, reverse? : Bool) -> Double raise @core.RemotionError
+pub fn Ctx::video_config(Self) -> @core.VideoConfig
+
+#external
+pub type DomNode
+
+pub struct DomRenderer {
+  container : DomNode
+  mut previous : Array[Node]
+}
+pub fn DomRenderer::new(DomNode) -> Self
+pub fn DomRenderer::render(Self, Node) -> Unit
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Element {
+  tag : String
+  attrs : Array[(String, String)]
+  style : Array[(String, String)]
+  children : Array[Node]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Layout {
+  AbsoluteFillLayout
+  NoLayout
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Node {
+  Element(Element)
+  Text(String)
+  Fragment(Array[Node])
+  Empty
+}
+
+pub struct Player {
+  composition : Composition
+  stage : DomNode
+  renderer : DomRenderer
+  mut frame : Int32
+  mut playing : Bool
+  mut loop_ : Bool
+  playback_rate : Double
+  mut anchor_time : Double
+  mut anchor_frame : Int32
+  // private fields
+}
+pub fn Player::current_frame(Self) -> Int32
+pub fn Player::destroy(Self) -> Unit
+pub fn Player::is_playing(Self) -> Bool
+pub fn Player::mount(DomNode, Composition, controls? : Bool, loop_? : Bool, autoplay? : Bool, playback_rate? : Double, initial_frame? : Int32) -> Self
+pub fn Player::on_frame(Self, (Int32) -> Unit) -> Unit
+pub fn Player::pause(Self) -> Unit
+pub fn Player::play(Self) -> Unit
+pub fn Player::seek_to(Self, Int32) -> Unit
+pub fn Player::set_loop(Self, Bool) -> Unit
+pub fn Player::toggle(Self) -> Unit
+
+pub struct SeriesItem {
+  duration_in_frames : Double
+  offset : Double
+  playback_rate : Double
+  layout : Layout
+  name : String?
+  style : Array[(String, String)]
+  render : (Ctx) -> Node raise
+}
+pub fn SeriesItem::new(Double, offset? : Double, playback_rate? : Double, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Self
+
+// Type aliases
+pub type Component = (Ctx) -> Node raise
+
+// Traits

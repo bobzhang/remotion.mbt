@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install MoonBit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check formatting and interfaces
+        run: |
+          moon fmt --check
+          moon info --target js
+          git diff --exit-code -- '*.mbti'
+      - name: Test (js)
+        run: moon test --target js
+      - name: Test (wasm-gc)
+        run: moon test --target wasm-gc
+      - name: Build demo
+        run: moon build --target js
