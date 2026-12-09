@@ -1,6 +1,9 @@
 import {
   "bobzhang/remotion/ui",
   "bobzhang/remotion/mp4",
+  "bobzhang/remotion/fonts",
+  "moonbitlang/core/encoding/base64",
+  "moonbitlang/core/async",
   "moonbitlang/core/async/js_async",
 }
 

@@ -207,3 +207,13 @@ test "render_to_svg declares namespaces for XML" {
     content="<div><svg></svg><br/></div>",
   )
 }
+
+///|
+test "render_to_svg embeds a style sheet" {
+  inspect(
+    @ui.render_to_svg(@ui.text("x"), width=1, height=1, css="a>b{}"),
+    content=(
+      #|<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1" viewBox="0 0 1 1"><defs><style>a&gt;b{}</style></defs><foreignObject x="0" y="0" width="1" height="1">x</foreignObject></svg>
+    ),
+  )
+}

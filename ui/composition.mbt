@@ -77,10 +77,12 @@ pub fn Composition::render_still(
 pub fn Composition::render_still_svg(
   self : Composition,
   frame : Int32,
+  css~ : String = "",
 ) -> String raise {
   render_to_svg(
     self.render_frame(frame),
     width=self.config.width,
     height=self.config.height,
+    css~,
   )
 }

@@ -135,3 +135,24 @@ extern "js" fn js_download(
 ///|
 extern "js" fn js_object_url(data : Bytes, mime : String) -> String =
   #|(data, type) => URL.createObjectURL(new Blob([data], { type }))
+
+///|
+/// A fetched file.
+#external
+priv type Response
+
+///|
+extern "js" fn fetch_resource(url : String) -> Promise[Response] =
+  #|async (url) => {
+  #|  const res = await fetch(url);
+  #|  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  #|  return { data: new Uint8Array(await res.arrayBuffer()), type: res.headers.get('content-type') ?? '' };
+  #|}
+
+///|
+extern "js" fn Response::data(self : Response) -> Bytes =
+  #|(res) => res.data
+
+///|
+extern "js" fn Response::content_type(self : Response) -> String =
+  #|(res) => res.type

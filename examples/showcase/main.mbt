@@ -124,5 +124,10 @@ fn main {
     autoplay=true,
     loop_=true,
   )
-  setup_export(composition, player)
+  @web_renderer.mount_export_button(
+    @ui.query_selector("#export"),
+    composition,
+    filename="showcase.mp4",
+    on_start=() => player.pause(),
+  )
 }

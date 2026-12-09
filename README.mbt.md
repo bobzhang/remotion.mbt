@@ -21,7 +21,8 @@ MoonBit functions instead of hooks.
 | `bobzhang/remotion/noise` | `@remotion/noise` + `simplex-noise` | `noise_2d`, `noise_3d`, `noise_4d` |
 | `bobzhang/remotion/animation_utils` | `@remotion/animation-utils` | `make_transform` and transform helpers, `interpolate_styles` |
 | `bobzhang/remotion/transitions` | `@remotion/transitions` | `transition_series` (scenes, transitions, overlays), `linear_timing`, `spring_timing`, `transition_progress`; presentations `fade`, `slide`, `wipe`, `flip`, `cube`, `iris`, `clock_wipe`, `push_cut`, `none` |
-| `bobzhang/remotion/web_renderer` | `@remotion/web-renderer` (reimplemented, JS only) | `render_media_on_web` (H.264 MP4 via WebCodecs), `render_still_on_web` (PNG), `download`, `object_url` |
+| `bobzhang/remotion/web_renderer` | `@remotion/web-renderer` (reimplemented, JS only) | `render_media_on_web` (H.264 MP4 via WebCodecs), `render_still_on_web` (PNG), `mount_export_button`, `download`, `object_url` |
+| `bobzhang/remotion/fonts` | `@remotion/fonts` | `load_font` (JS), `get_font_format`, and the registry of loaded fonts that exports embed |
 | `bobzhang/remotion/mp4` | (new) | `mux_h264`: a small MP4 muxer, used by `web_renderer` |
 
 ## Animating values
@@ -122,7 +123,8 @@ fn on_click(composition : @ui.Composition) -> Unit {
 
 Options: `frame_range`, `scale`, `video_bitrate` and
 `keyframe_interval_in_seconds`. `render_still_on_web` returns one frame as a
-PNG.
+PNG, and `mount_export_button` adds a ready-made "Export MP4" button with
+progress and a preview.
 
 Each frame is serialized to an SVG image (`@ui.render_to_svg`, with the
 HTML inside a `<foreignObject>`), drawn onto a canvas, encoded with
@@ -132,13 +134,36 @@ images:
 
 - it needs a browser that can encode H.264 with WebCodecs (tested in
   Chromium);
-- only installed fonts and `data:` images are available: images and web
-  fonts loaded from URLs are missing, and so are `<video>`, `<canvas>` and
-  iframes;
+- images are fetched once and embedded in every frame: `<img src>`, SVG
+  `<image href>` and `url(...)` in styles. Images from other sites must
+  allow it with CORS, and a missing image stops the export with an error;
+- web fonts are embedded if they were loaded with `@fonts.load_font` (see
+  below); fonts from the page's own style sheets are not, and fall back;
+- `<video>`, `<canvas>` and iframes are missing;
 - `backface-visibility` is ignored, and a 3D-transformed layer that reaches
   behind the camera is dropped. The `flip` and `cube` transitions hide
   turned-away scenes explicitly, so they export correctly;
 - there is no audio.
+
+### Fonts
+
+`@fonts.load_font` (from `@remotion/fonts`) loads a font file, makes it
+available to the page, and registers it so that exported frames embed it:
+
+```moonbit nocheck
+async fn main {
+  @fonts.load_font(
+    family="Pacifico",
+    url="https://cdn.jsdelivr.net/fontsource/fonts/pacifico@latest/latin-400-normal.woff2",
+  )
+  // ... then mount the player and export as usual.
+}
+```
+
+The format is guessed from the file extension (`get_font_format`), and the
+other parameters are `@font-face` descriptors (`weight`, `style`,
+`unicode_range`, …). On any backend, `register_font_face` and
+`registered_font_css` give `@font-face` rules for `@ui.render_to_svg`.
 
 ## Demos
 
@@ -146,6 +171,8 @@ Live: **https://bobzhang.github.io/remotion.mbt/** (built from `main` by
 `.github/workflows/pages.yml`; run `scripts/build-site.sh` to build it
 locally into `_site/`).
 
+- `examples/media`: two web fonts, SVG and PNG images, SVG `<image>`
+  elements and a tiled CSS background, all of which survive exporting.
 - `examples/hello`: a small three-scene video (spring title, noise-driven dots
   in a `loop_`, staggered bar springs).
 - `examples/showcase`: a 27-second, six-scene video that uses every package:
@@ -186,7 +213,8 @@ implements, so you can render into other trees too.
 
 Not ported: the React reconciler itself, Studio, the renderer/Lambda
 pipeline (Chrome + FFmpeg; `web_renderer` covers rendering in the
-browser, video only), media tags (`<Video>`, `<Audio>`), fonts, and
+browser, video only), media tags (`<Video>`, `<Audio>`),
+`@remotion/google-fonts`, and
 the transitions that need the experimental HTML-in-canvas API (WebGL shaders
 such as `crosswarp`, `dissolve`, `ripple`, `film_burn`, `zoom_in_out`,
 `swap`, `book_flip`, `blur_slide`) as well as transition motion blur.
@@ -199,6 +227,7 @@ individuals, small companies and non-profits; a company license is required
 otherwise — see the file). `paths`, `shapes` and `animation_utils` are ports of
 MIT-licensed packages, and `noise/simplex.mbt` ports the MIT `simplex-noise`;
 each directory carries its license. The `cube` transition is MIT as well
-(see `transitions/LICENSE.cube.md`). `mp4` and `web_renderer` are new code
+(see `transitions/LICENSE.cube.md`), and so is `fonts`, a port of the MIT
+`@remotion/fonts` (see `fonts/LICENSE.md`). `mp4` and `web_renderer` are new code
 rather than ports, and like the rest of the repository are covered by
 [LICENSE.md](LICENSE.md).

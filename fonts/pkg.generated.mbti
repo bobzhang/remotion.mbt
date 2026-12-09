@@ -1,0 +1,51 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/fonts"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn get_font_format(String) -> FontFormat raise
+
+pub async fn load_font(family~ : String, url~ : String, format? : FontFormat, weight? : String, style? : String, stretch? : String, unicode_range? : String, display? : String, feature_settings? : String, ascent_override? : String, descent_override? : String, line_gap_override? : String) -> Unit
+
+pub fn register_font_face(FontFace) -> Unit
+
+pub fn registered_font_css() -> String
+
+pub fn registered_font_faces() -> Array[FontFace]
+
+// Errors
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct FontFace {
+  family : String
+  data : Bytes
+  format : FontFormat
+  weight : String?
+  style : String?
+  stretch : String?
+  unicode_range : String?
+  display : String?
+  feature_settings : String?
+  ascent_override : String?
+  descent_override : String?
+  line_gap_override : String?
+}
+pub fn FontFace::to_css(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FontFormat {
+  Woff2
+  Woff
+  Opentype
+  Truetype
+}
+pub fn FontFormat::css_name(Self) -> String
+pub fn FontFormat::mime(Self) -> String
+
+// Type aliases
+
+// Traits

@@ -7,8 +7,6 @@ import {
   "bobzhang/remotion/animation_utils" @au,
   "bobzhang/remotion/transitions",
   "bobzhang/remotion/web_renderer",
-  "moonbitlang/core/async",
-  "moonbitlang/core/async/js_async",
   "moonbitlang/core/math",
 }
 

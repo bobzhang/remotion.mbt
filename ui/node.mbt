@@ -182,11 +182,22 @@ pub fn render_to_string(node : Node) -> String {
 /// Renders a node tree as a standalone SVG image of `width`×`height`,
 /// with the HTML inside a `<foreignObject>`. Browsers can draw this image
 /// onto a canvas, which is how frames are turned into video.
-pub fn render_to_svg(node : Node, width~ : Int32, height~ : Int32) -> String {
+///
+/// `css` is added as a style sheet, e.g. `@font-face` rules: an SVG image
+/// cannot use the fonts or style sheets of the page that draws it.
+pub fn render_to_svg(
+  node : Node,
+  width~ : Int32,
+  height~ : Int32,
+  css~ : String = "",
+) -> String {
   let sb = StringBuilder()
   sb.write_string(
     "<svg xmlns=\"\{SVG_NS}\" width=\"\{width}\" height=\"\{height}\" viewBox=\"0 0 \{width} \{height}\">",
   )
+  if css != "" {
+    sb.write_string("<defs><style>\{escape_html(css, false)}</style></defs>")
+  }
   sb.write_string(
     "<foreignObject x=\"0\" y=\"0\" width=\"\{width}\" height=\"\{height}\">",
   )

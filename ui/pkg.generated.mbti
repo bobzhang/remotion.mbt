@@ -33,7 +33,7 @@ pub fn query_selector(String) -> DomNode
 
 pub fn render_to_string(Node) -> String
 
-pub fn render_to_svg(Node, width~ : Int32, height~ : Int32) -> String
+pub fn render_to_svg(Node, width~ : Int32, height~ : Int32, css? : String) -> String
 
 pub fn sequence(Ctx, from? : Double, duration_in_frames? : Double, playback_rate? : Double, trim_before? : Double, loop_? : Bool, freeze? : Double, width? : Int32, height? : Int32, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Node raise
 
@@ -53,7 +53,7 @@ pub struct Composition {
 pub fn Composition::new(id~ : String, width~ : Int32, height~ : Int32, fps~ : Double, duration_in_frames~ : Int32, (Ctx) -> Node raise?) -> Self raise @core.RemotionError
 pub fn Composition::render_frame(Self, Int32) -> Node raise
 pub fn Composition::render_still(Self, Int32) -> String raise
-pub fn Composition::render_still_svg(Self, Int32) -> String raise
+pub fn Composition::render_still_svg(Self, Int32, css? : String) -> String raise
 
 pub struct Ctx {
   pos : @core.TimelinePosition
@@ -105,6 +105,8 @@ pub(all) enum Node {
   Fragment(Array[Node])
   Empty
 }
+pub fn Node::map_resource_urls(Self, (String) -> String) -> Self
+pub fn Node::resource_urls(Self) -> Array[String]
 
 pub struct Player {
   composition : Composition

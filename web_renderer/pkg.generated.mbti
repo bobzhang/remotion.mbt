@@ -13,6 +13,8 @@ pub fn default_video_bitrate(width~ : Int32, height~ : Int32, fps~ : Double) -> 
 
 pub fn download(Bytes, filename~ : String, mime~ : String) -> Unit
 
+pub fn mount_export_button(@ui.DomNode, @ui.Composition, filename? : String, on_start? : () -> Unit) -> Unit
+
 pub fn object_url(Bytes, mime~ : String) -> String
 
 pub async fn render_media_on_web(@ui.Composition, frame_range? : (Int32, Int32), scale? : Double, video_bitrate? : Int32, keyframe_interval_in_seconds? : Double, on_progress? : (RenderProgress) -> Unit) -> Bytes

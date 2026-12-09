@@ -63,9 +63,10 @@ fn scaled(size : Int32, scale : Double) -> Int32 raise RenderError {
 ///   bounds how far a player decodes to seek.
 /// - `on_progress`: called after every frame.
 ///
-/// Frames are drawn by the browser from an SVG image of the frame, so what
-/// it cannot draw into an image (external images and fonts that are not
-/// installed, `<video>`, `<canvas>`, iframes) is missing from the output.
+/// Frames are drawn by the browser from an SVG image of the frame. Images
+/// it uses (`<img>`, SVG `<image>`, CSS `url(...)`) are fetched and
+/// embedded, and so are the fonts loaded with `@fonts.load_font`; other web
+/// fonts, `<video>`, `<canvas>` and iframes are missing from the output.
 pub async fn render_media_on_web(
   composition : @ui.Composition,
   frame_range? : (Int32, Int32),
@@ -119,6 +120,8 @@ pub async fn render_media_on_web(
   ).wait()
   defer encoder.close()
   let canvas = Canvas::new(width, height)
+  let inliner = Inliner::new()
+  let css = @fonts.registered_font_css()
   let keyframe_every = (keyframe_interval_in_seconds * fps)
     .round()
     .to_int()
@@ -127,8 +130,7 @@ pub async fn render_media_on_web(
     if encoder_error is Some(e) {
       raise RenderError("Encoding failed: \{e}")
     }
-    let svg = composition.render_still_svg(frame)
-    canvas.draw_svg(svg).wait()
+    canvas.draw_svg(frame_svg(composition, frame, inliner, css)).wait()
     let i = frame - first
     let start = (i.to_double() * 1.0e6 / fps).round()
     let end = ((i + 1).to_double() * 1.0e6 / fps).round()
@@ -161,7 +163,13 @@ pub async fn render_still_on_web(
   let cfg = composition.config
   let (frame, _) = checked_range(Some((frame, frame)), cfg.duration_in_frames)
   let canvas = Canvas::new(scaled(cfg.width, scale), scaled(cfg.height, scale))
-  canvas.draw_svg(composition.render_still_svg(frame)).wait()
+  let svg = frame_svg(
+    composition,
+    frame,
+    Inliner::new(),
+    @fonts.registered_font_css(),
+  )
+  canvas.draw_svg(svg).wait()
   canvas.to_png().wait()
 }
 

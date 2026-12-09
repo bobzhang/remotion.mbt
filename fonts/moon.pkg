@@ -1,0 +1,12 @@
+import {
+  "moonbitlang/core/encoding/base64",
+}
+
+#cfg(target="js")
+import {
+  "moonbitlang/core/async/js_async",
+}
+
+options(
+  targets: { "load_font_js.mbt": [ "js" ] },
+)
