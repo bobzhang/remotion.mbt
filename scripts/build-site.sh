@@ -7,7 +7,7 @@ moon build --target js --release
 rm -rf _site
 mkdir -p _site
 cp examples/index.html _site/index.html
-for demo in hello showcase media audio; do
+for demo in hello showcase media audio video; do
   mkdir -p "_site/$demo"
   # The pages load the debug build during development; point them at a copy
   # of the release build instead.

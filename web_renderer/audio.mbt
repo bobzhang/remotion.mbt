@@ -210,11 +210,16 @@ extern "js" fn measure_aac_delay(
   #|}
 
 ///|
-/// Fetches and decodes `src`.
-async fn load_audio(src : String) -> Pcm {
+/// Fetches and decodes `src`. A video without sound is silent.
+async fn load_audio(src : String, kind : @ui.MediaKind) -> Pcm {
   let response = fetch_or_raise(src, "to mix it into the video")
   let decoded = decode_audio(response.data(), SAMPLE_RATE).wait() catch {
-    e => raise RenderError("Could not decode the audio \"\{src}\" (\{e}).")
+    e => {
+      if kind is Video {
+        return { left: [], right: [], }
+      }
+      raise RenderError("Could not decode the audio \"\{src}\" (\{e}).")
+    }
   }
   { left: decoded.channel(0), right: decoded.channel(1), }
 }
@@ -239,7 +244,7 @@ async fn render_audio(
   let sources : Map[String, Pcm] = Map([])
   for asset in assets {
     if !sources.contains(asset.src) {
-      sources[asset.src] = load_audio(asset.src)
+      sources[asset.src] = load_audio(asset.src, asset.kind)
     }
   }
   let pcm = mix(assets, sources, fps~, total_frames=frames.length())

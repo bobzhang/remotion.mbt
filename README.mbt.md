@@ -15,7 +15,7 @@ MoonBit functions instead of hooks.
 | Package | Ports | Highlights |
 | --- | --- | --- |
 | `bobzhang/remotion/core` | `remotion` (core) | `interpolate` (numbers, CSS transforms, font weights, booleans, tuples), `Easing`, `bezier`, `spring`, `measure_spring`, `interpolate_colors`, `random`, validators, and the frame math of `<Sequence>`, `<Series>`, `<Loop>` and `<Freeze>` |
-| `bobzhang/remotion/ui` | React components and `@remotion/player` | `Composition`, `Ctx` (`current_frame()`, `video_config()`), `sequence`, `series`, `loop_`, `freeze`, `absolute_fill`, `img`, `audio`; `calculate_asset_positions`; `render_to_string`, `render_to_svg`; `DomRenderer` (generic over `HostNode`); on JS, the DOM host and `Player` |
+| `bobzhang/remotion/ui` | React components and `@remotion/player` | `Composition`, `Ctx` (`current_frame()`, `video_config()`), `sequence`, `series`, `loop_`, `freeze`, `absolute_fill`, `img`, `audio`, `video`; `calculate_asset_positions`; `render_to_string`, `render_to_svg`; `DomRenderer` (generic over `HostNode`); on JS, the DOM host and `Player` |
 | `bobzhang/remotion/paths` | `@remotion/paths` | `parse_path`, `get_length`, `get_point_at_length`, `get_tangent_at_length`, `evolve_path`, `interpolate_path`, `reverse_path`, `cut_path`, `warp_path`, `get_bounding_box`, … |
 | `bobzhang/remotion/shapes` | `@remotion/shapes` (`make*`) | `make_circle`, `make_rect`, `make_star`, `make_polygon`, `make_pie`, `make_heart`, `make_arrow`, … |
 | `bobzhang/remotion/noise` | `@remotion/noise` + `simplex-noise` | `noise_2d`, `noise_3d`, `noise_4d` |
@@ -139,7 +139,8 @@ images:
   allow it with CORS, and a missing image stops the export with an error;
 - web fonts are embedded if they were loaded with `@fonts.load_font` (see
   below); fonts from the page's own style sheets are not, and fall back;
-- `<video>`, `<canvas>` and iframes are missing;
+- clips made by `@ui.video` show the right frame of the file (see below),
+  but plain `<video>` and `<canvas>` elements and iframes are missing;
 - `backface-visibility` is ignored, and a 3D-transformed layer that reaches
   behind the camera is dropped. The `flip` and `cube` transitions hide
   turned-away scenes explicitly, so they export correctly;
@@ -176,6 +177,29 @@ sound stays in step. Differences from Remotion: a speed change also changes
 the pitch, volumes above 1 are capped at 1 in the `Player`, and a browser
 that cannot encode AAC with WebCodecs can only export with `muted=true`.
 
+### Video clips
+
+`@ui.video` shows a video file, like Remotion's `<Video>` and
+`<OffthreadVideo>`. It takes the same options as `audio`, where `muted`
+silences the clip but keeps the picture, plus `style` and `attrs` for the
+`<video>` element:
+
+```moonbit nocheck
+@ui.video(ctx, "intro.mp4", trim_before=30.0, style=[("width", "100%")])
+```
+
+The `Player` keeps the clips in step with the timeline, also while paused
+or seeking. A clip that does not loop keeps showing its last frame after it
+ends.
+
+When exporting, each clip is swapped for an image of the frame the file
+shows at that moment: a hidden video element seeks there and the frame is
+embedded as a JPEG. So CSS transforms, clipping, `object-fit` and
+overlays apply to clips as to anything else, and their sound is mixed like
+`audio`. Seeking makes this slower than exporting other content: the demo
+with three clips renders about 20 frames a second (and much slower in a
+background tab). Files from other sites need CORS.
+
 ### Fonts
 
 `@fonts.load_font` (from `@remotion/fonts`) loads a font file, makes it
@@ -202,6 +226,8 @@ Live: **https://bobzhang.github.io/remotion.mbt/** (built from `main` by
 `.github/workflows/pages.yml`; run `scripts/build-site.sh` to build it
 locally into `_site/`).
 
+- `examples/video`: one clip shown three ways (tilted in 3D with its
+  sound, double speed and looping, trimmed and cropped into a circle).
 - `examples/audio`: a looping beat with fades, sound effects on cue and a
   chime, mixed into the export.
 - `examples/media`: two web fonts, SVG and PNG images, SVG `<image>`
@@ -247,7 +273,7 @@ implements, so you can render into other trees too.
 
 Not ported: the React reconciler itself, Studio, the renderer/Lambda
 pipeline (Chrome + FFmpeg; `web_renderer` covers rendering in the
-browser), `<Video>` and `<OffthreadVideo>`, pitch-preserving speed
+browser), pitch-preserving speed
 changes and `toneFrequency`,
 `@remotion/google-fonts`, and
 the transitions that need the experimental HTML-in-canvas API (WebGL shaders

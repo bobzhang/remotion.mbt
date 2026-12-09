@@ -1,6 +1,14 @@
-// `<Audio>` and the audio "render assets" of Remotion's renderer: every
-// frame reports which audio plays, from where and how loud, and
+// `<Audio>`, `<Video>` and the audio "render assets" of Remotion's renderer:
+// every frame reports which audio plays, from where and how loud, and
 // `calculate_asset_positions` joins those reports into segments to mix.
+
+///|
+/// Whether a render asset comes from `audio` or from the sound of `video`.
+#derive(Debug, Eq)
+pub(all) enum MediaKind {
+  Audio
+  Video
+}
 
 ///|
 /// One audio playing during one frame (Remotion's `TRenderAsset`).
@@ -9,6 +17,7 @@ pub(all) struct AudioAsset {
   /// Stable for the same `audio` call across frames, so that consecutive
   /// frames join into one segment.
   id : String
+  kind : MediaKind
   src : String
   /// Composition frame.
   frame : Int32
@@ -26,7 +35,7 @@ pub(all) struct AudioAsset {
 }
 
 ///|
-const AUDIO_ID : String = "data-remotion-audio"
+const MEDIA_ID : String = "data-remotion-media"
 
 ///|
 fn attr_num(x : Double) -> String {
@@ -34,28 +43,21 @@ fn attr_num(x : Double) -> String {
 }
 
 ///|
-/// `<Audio>`: plays `src` from the current sequence's start.
-///
-/// - `volume`: from 0 (silent) up; or `volume_at`, a function of the frame
-///   since the audio started, for fades.
-/// - `trim_before` / `trim_after`: the part of the file to play, in frames
-///   of the composition's frame rate.
-/// - `playback_rate`: speed; combines with the sequences' rates.
-/// - `loop_`: start over when the (trimmed) file ends.
-/// - `muted`: render nothing.
-///
-/// The `Player` plays it in sync, and `@web_renderer` mixes it into the
-/// exported video.
-pub fn audio(
+/// The `<audio>` or `<video>` element shared by `audio` and `video`, or
+/// `Empty` when it is not playing.
+fn media_element(
   ctx : Ctx,
+  tag : String,
   src : String,
-  volume~ : Double = 1.0,
-  volume_at? : (Double) -> Double raise,
-  playback_rate~ : Double = 1.0,
-  trim_before~ : Double = 0.0,
-  trim_after? : Double,
-  loop_~ : Bool = false,
-  muted~ : Bool = false,
+  volume : Double,
+  volume_at : ((Double) -> Double raise)?,
+  playback_rate : Double,
+  trim_before : Double,
+  trim_after : Double?,
+  loop_ : Bool,
+  muted : Bool,
+  style : Array[(String, String)],
+  attrs : Array[(String, String)],
 ) -> Node raise {
   guard src != "" else { raise @core.TypeError("No src passed") }
   guard playback_rate > 0.0 && playback_rate.is_finite() else {
@@ -82,7 +84,7 @@ pub fn audio(
   if !loop_ && trim_after is Some(after) && position >= after {
     return Empty
   }
-  if muted || frame < 0.0 {
+  if frame < 0.0 {
     return Empty
   }
   let volume = match volume_at {
@@ -104,29 +106,116 @@ pub fn audio(
   }
   let volume = if volume > 0.0 { volume } else { 0.0 }
   let (sequence_rate, id) = match ctx.pos.sequence {
-    None => (1.0, "audio-\{src}")
+    None => (1.0, "\{tag}-\{src}")
     Some(s) =>
       (
         s.playback_rate,
-        "audio-\{src}-\{attr_num(s.relative_from)}-\{attr_num(s.cumulated_from)}-\{attr_num(s.duration_in_frames)}",
+        "\{tag}-\{src}-\{attr_num(s.relative_from)}-\{attr_num(s.cumulated_from)}-\{attr_num(s.duration_in_frames)}",
       )
   }
-  let attrs = [
+  let all = [
     ("src", src),
     ("preload", "auto"),
-    (AUDIO_ID, id),
+    (MEDIA_ID, id),
     ("data-media-frame", attr_num(position)),
     ("data-volume", attr_num(volume)),
     ("data-playback-rate", attr_num(playback_rate * sequence_rate)),
     ("data-trim-before", attr_num(trim_before)),
   ]
   if trim_after is Some(after) {
-    attrs.push(("data-trim-after", attr_num(after)))
+    all.push(("data-trim-after", attr_num(after)))
   }
   if loop_ {
-    attrs.push(("data-loop", ""))
+    all.push(("data-loop", ""))
   }
-  h("audio", attrs~)
+  if muted {
+    all.push(("muted", ""))
+  }
+  h(tag, attrs=[..all, ..attrs], style~)
+}
+
+///|
+/// `<Audio>`: plays `src` from the current sequence's start.
+///
+/// - `volume`: from 0 (silent) up; or `volume_at`, a function of the frame
+///   since the audio started, for fades.
+/// - `trim_before` / `trim_after`: the part of the file to play, in frames
+///   of the composition's frame rate.
+/// - `playback_rate`: speed; combines with the sequences' rates.
+/// - `loop_`: start over when the (trimmed) file ends.
+/// - `muted`: render nothing.
+///
+/// The `Player` plays it in sync, and `@web_renderer` mixes it into the
+/// exported video.
+pub fn audio(
+  ctx : Ctx,
+  src : String,
+  volume~ : Double = 1.0,
+  volume_at? : (Double) -> Double raise,
+  playback_rate~ : Double = 1.0,
+  trim_before~ : Double = 0.0,
+  trim_after? : Double,
+  loop_~ : Bool = false,
+  muted~ : Bool = false,
+) -> Node raise {
+  let node = media_element(
+    ctx,
+    "audio",
+    src,
+    volume,
+    volume_at,
+    playback_rate,
+    trim_before,
+    trim_after,
+    loop_,
+    false,
+    [],
+    [],
+  )
+  if muted {
+    Empty
+  } else {
+    node
+  }
+}
+
+///|
+/// `<Video>`: shows and plays the video `src` from the current sequence's
+/// start. It takes the options of `audio` (`muted` silences it but keeps
+/// the picture), plus `style` and `attrs` for the `<video>` element, which
+/// fits the picture into its box like `object-fit: contain` unless styled
+/// otherwise. Once a clip that does not loop has ended, its last frame
+/// stays.
+///
+/// The `Player` plays it in sync. `@web_renderer` draws the matching frame
+/// of the file into each exported frame and mixes its sound in.
+pub fn video(
+  ctx : Ctx,
+  src : String,
+  volume~ : Double = 1.0,
+  volume_at? : (Double) -> Double raise,
+  playback_rate~ : Double = 1.0,
+  trim_before~ : Double = 0.0,
+  trim_after? : Double,
+  loop_~ : Bool = false,
+  muted~ : Bool = false,
+  style~ : Array[(String, String)] = [],
+  attrs~ : Array[(String, String)] = [],
+) -> Node raise {
+  media_element(
+    ctx,
+    "video",
+    src,
+    volume,
+    volume_at,
+    playback_rate,
+    trim_before,
+    trim_after,
+    loop_,
+    muted,
+    style,
+    [("playsinline", ""), ..attrs],
+  )
 }
 
 ///|
@@ -146,11 +235,18 @@ fn attr_double(e : Element, name : String, default : Double) -> Double {
 }
 
 ///|
-/// Reads the settings of an `<audio>` made by `audio`.
-pub fn audio_settings(e : Element) -> AudioSettings? {
-  guard e.tag == "audio" && attr(e, AUDIO_ID) is Some(id) else { return None }
+/// Reads the settings of an `<audio>` or `<video>` made by `audio` or
+/// `video`.
+pub fn media_settings(e : Element) -> MediaSettings? {
+  let kind = match e.tag {
+    "audio" => Audio
+    "video" => Video
+    _ => return None
+  }
+  guard attr(e, MEDIA_ID) is Some(id) else { return None }
   Some({
     id,
+    kind,
     src: attr(e, "src").unwrap_or(""),
     media_frame: attr_double(e, "data-media-frame", 0.0),
     volume: attr_double(e, "data-volume", 1.0),
@@ -161,14 +257,16 @@ pub fn audio_settings(e : Element) -> AudioSettings? {
       None => None
     },
     loop_: attr(e, "data-loop") is Some(_),
+    muted: attr(e, "muted") is Some(_),
   })
 }
 
 ///|
-/// What an `<audio>` made by `audio` asks for during one frame.
+/// What an element made by `audio` or `video` asks for during one frame.
 #derive(Debug, Eq)
-pub(all) struct AudioSettings {
+pub(all) struct MediaSettings {
   id : String
+  kind : MediaKind
   src : String
   media_frame : Double
   volume : Double
@@ -176,34 +274,65 @@ pub(all) struct AudioSettings {
   trim_before : Double
   trim_after : Double?
   loop_ : Bool
+  muted : Bool
 }
 
 ///|
-fn collect_audio(node : Node, out : Array[AudioSettings]) -> Unit {
+/// Where in the source the frame of `settings` is, in seconds, given the
+/// source's length if known: wrapped around for looping media, otherwise
+/// `None` once the source has ended.
+pub fn MediaSettings::source_time(
+  self : MediaSettings,
+  fps : Double,
+  duration? : Double,
+) -> Double? {
+  let mut end = self.trim_after.unwrap_or(@double.infinity) / fps
+  if duration is Some(d) && d < end {
+    end = d
+  }
+  let start = self.trim_before / fps
+  let time = self.media_frame / fps
+  if time < end {
+    Some(time)
+  } else if self.loop_ && end.is_finite() && end > start {
+    let wrapped = time - start
+    let period = end - start
+    Some(start + wrapped - period * (wrapped / period).floor())
+  } else {
+    None
+  }
+}
+
+///|
+fn collect_media(node : Node, out : Array[MediaSettings]) -> Unit {
   match node {
     Element(e) => {
-      if audio_settings(e) is Some(settings) {
+      if media_settings(e) is Some(settings) {
         out.push(settings)
       }
       for child in e.children {
-        collect_audio(child, out)
+        collect_media(child, out)
       }
     }
     Fragment(children) =>
       for child in children {
-        collect_audio(child, out)
+        collect_media(child, out)
       }
     Text(_) | Empty => ()
   }
 }
 
 ///|
-/// The audio playing in this frame's tree, as render assets for `frame`.
+/// The audio playing in this frame's tree, as render assets for `frame`:
+/// every `audio`, and every `video` that is not muted.
 pub fn Node::audio_assets(self : Node, frame : Int32) -> Array[AudioAsset] {
   let found = []
-  collect_audio(self, found)
-  found.map(s => {
+  collect_media(self, found)
+  found
+  .filter(s => !s.muted)
+  .map(s => {
     id: s.id,
+    kind: s.kind,
     src: s.src,
     frame,
     media_frame: s.media_frame,
@@ -229,6 +358,7 @@ pub(all) enum AssetVolume {
 #derive(Debug, Eq)
 pub(all) struct MediaAsset {
   id : String
+  kind : MediaKind
   src : String
   start_in_video : Int32
   duration : Int32
@@ -323,6 +453,7 @@ pub fn calculate_asset_positions(
   }
   assets.map(a => {
     id: a.first.id,
+    kind: a.first.kind,
     src: a.first.src,
     start_in_video: a.start_in_video,
     duration: a.duration,

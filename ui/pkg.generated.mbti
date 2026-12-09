@@ -15,8 +15,6 @@ pub fn absolute_fill(style? : Array[(String, String)], attrs? : Array[(String, S
 
 pub fn audio(Ctx, String, volume? : Double, volume_at? : (Double) -> Double raise, playback_rate? : Double, trim_before? : Double, trim_after? : Double, loop_? : Bool, muted? : Bool) -> Node raise
 
-pub fn audio_settings(Element) -> AudioSettings?
-
 pub fn calculate_asset_positions(Array[Array[AudioAsset]], source_frames? : Array[Int32]) -> Array[MediaAsset]
 
 pub fn css_property(String) -> String
@@ -32,6 +30,8 @@ pub fn iframe(String, style? : Array[(String, String)], attrs? : Array[(String, 
 pub fn img(String, style? : Array[(String, String)], attrs? : Array[(String, String)]) -> Node
 
 pub fn loop_(Ctx, duration_in_frames~ : Double, times? : Double, playback_rate? : Double, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Node raise
+
+pub fn media_settings(Element) -> MediaSettings?
 
 pub fn merge_style(Array[(String, String)], Array[(String, String)]) -> Array[(String, String)]
 
@@ -49,6 +49,8 @@ pub fn style_to_string(Array[(String, String)]) -> String
 
 pub fn text(String) -> Node
 
+pub fn video(Ctx, String, volume? : Double, volume_at? : (Double) -> Double raise, playback_rate? : Double, trim_before? : Double, trim_after? : Double, loop_? : Bool, muted? : Bool, style? : Array[(String, String)], attrs? : Array[(String, String)]) -> Node raise
+
 // Errors
 
 // Types and methods
@@ -61,20 +63,9 @@ pub(all) enum AssetVolume {
 #derive(Eq, @debug.Debug)
 pub(all) struct AudioAsset {
   id : String
+  kind : MediaKind
   src : String
   frame : Int32
-  media_frame : Double
-  volume : Double
-  playback_rate : Double
-  trim_before : Double
-  trim_after : Double?
-  loop_ : Bool
-}
-
-#derive(Eq, @debug.Debug)
-pub(all) struct AudioSettings {
-  id : String
-  src : String
   media_frame : Double
   volume : Double
   playback_rate : Double
@@ -138,6 +129,7 @@ pub(all) enum Layout {
 #derive(Eq, @debug.Debug)
 pub(all) struct MediaAsset {
   id : String
+  kind : MediaKind
   src : String
   start_in_video : Int32
   duration : Int32
@@ -148,6 +140,27 @@ pub(all) struct MediaAsset {
   trim_after : Double?
   loop_ : Bool
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MediaKind {
+  Audio
+  Video
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MediaSettings {
+  id : String
+  kind : MediaKind
+  src : String
+  media_frame : Double
+  volume : Double
+  playback_rate : Double
+  trim_before : Double
+  trim_after : Double?
+  loop_ : Bool
+  muted : Bool
+}
+pub fn MediaSettings::source_time(Self, Double, duration? : Double) -> Double?
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Node {

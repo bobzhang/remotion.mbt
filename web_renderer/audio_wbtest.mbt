@@ -20,6 +20,7 @@ fn segment(
 ) -> @ui.MediaAsset {
   {
     id: "a",
+    kind: Audio,
     src: "a.mp3",
     start_in_video,
     duration,

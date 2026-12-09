@@ -1,0 +1,10 @@
+import {
+  "bobzhang/remotion/core",
+  "bobzhang/remotion/ui",
+  "bobzhang/remotion/web_renderer",
+  "moonbitlang/core/math",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

@@ -32,24 +32,25 @@ extern "js" fn js_set_input_value(el : DomNode, v : String) -> Unit =
   #|(el, v) => { el.value = v }
 
 ///|
-/// Keeps the `<audio>` elements made by `audio` in step with the player:
-/// playing from where the frame says, at its speed and volume, or paused.
+/// Keeps the `<audio>` and `<video>` elements made by `audio` and `video` in
+/// step with the player: playing from where the frame says, at its speed
+/// and volume, or paused (a paused video shows the frame's picture).
 /// Elements that left the tree since the last call are paused, since a
 /// detached element keeps playing.
-extern "js" fn js_sync_audio(
+extern "js" fn js_sync_media(
   stage : DomNode,
   playing : Bool,
   fps : Double,
   rate : Double,
 ) -> Unit =
   #|(stage, playing, fps, rate) => {
-  #|  const current = [...stage.querySelectorAll('audio[data-remotion-audio]')];
-  #|  for (const el of stage.__remotionAudio ?? []) {
+  #|  const current = [...stage.querySelectorAll('[data-remotion-media]')];
+  #|  for (const el of stage.__remotionMedia ?? []) {
   #|    if (!current.includes(el)) el.pause();
   #|  }
-  #|  stage.__remotionAudio = current;
+  #|  stage.__remotionMedia = current;
   #|  for (const el of current) {
-  #|    if (!playing) { el.pause(); continue; }
+  #|    const isVideo = el.tagName === 'VIDEO';
   #|    const num = (name, fallback) => el.hasAttribute(name) ? Number(el.getAttribute(name)) : fallback;
   #|    const trimBefore = num('data-trim-before', 0) / fps;
   #|    const trimAfter = num('data-trim-after', Infinity) / fps;
@@ -58,14 +59,25 @@ extern "js" fn js_sync_audio(
   #|    if (el.hasAttribute('data-loop') && Number.isFinite(end) && end > trimBefore && target >= end) {
   #|      target = trimBefore + (target - trimBefore) % (end - trimBefore);
   #|    }
+  #|    el.muted = el.hasAttribute('muted');
   #|    // A loop of the whole file can loop natively, without a gap.
   #|    el.loop = el.hasAttribute('data-loop') && trimBefore === 0 && trimAfter === Infinity;
   #|    el.volume = Math.min(1, num('data-volume', 1));
   #|    const speed = Math.min(16, Math.max(0.0625, num('data-playback-rate', 1) * rate));
   #|    if (el.playbackRate !== speed) el.playbackRate = speed;
-  #|    if (target >= end) { el.pause(); continue; }
+  #|    if (target >= end) {
+  #|      // An ended video keeps showing its last frame.
+  #|      el.pause();
+  #|      if (isVideo && Number.isFinite(end) && Math.abs(el.currentTime - end) > 0.05) el.currentTime = Math.max(0, end - 0.001);
+  #|      continue;
+  #|    }
+  #|    if (!playing) {
+  #|      el.pause();
+  #|      if (isVideo && Math.abs(el.currentTime - target) > 0.001) el.currentTime = target;
+  #|      continue;
+  #|    }
   #|    // Seek only when it has drifted: seeking interrupts the sound.
-  #|    if (Math.abs(el.currentTime - target) > 0.25) el.currentTime = target;
+  #|    if (Math.abs(el.currentTime - target) > (isVideo ? 0.15 : 0.25)) el.currentTime = target;
   #|    if (el.paused) el.play().catch(() => {});
   #|  }
   #|}
@@ -251,7 +263,7 @@ fn Player::draw(self : Player) -> Unit {
     }
   }
   self.renderer.render(node)
-  js_sync_audio(
+  js_sync_media(
     self.stage,
     self.playing,
     self.composition.config.fps,
@@ -372,7 +384,7 @@ pub fn Player::toggle(self : Player) -> Unit {
 pub fn Player::destroy(self : Player) -> Unit {
   self.playing = false
   self.generation += 1
-  js_sync_audio(self.stage, false, 1.0, 1.0)
+  js_sync_media(self.stage, false, 1.0, 1.0)
   for f in self.cleanup {
     f()
   }

@@ -68,8 +68,10 @@ fn scaled(size : Int32, scale : Double) -> Int32 raise RenderError {
 /// Frames are drawn by the browser from an SVG image of the frame. Images
 /// it uses (`<img>`, SVG `<image>`, CSS `url(...)`) are fetched and
 /// embedded, and so are the fonts loaded with `@fonts.load_font`; other web
-/// fonts, `<video>`, `<canvas>` and iframes are missing from the output.
-/// The `@ui.audio` elements are mixed into an AAC track at 48 kHz.
+/// fonts, plain `<video>` and `<canvas>` elements and iframes are missing
+/// from the output. Clips made by `@ui.video` show the frame of the file at
+/// that moment, and they and the `@ui.audio` elements are mixed into an
+/// AAC track at 48 kHz.
 pub async fn render_media_on_web(
   composition : @ui.Composition,
   frame_range? : (Int32, Int32),
@@ -128,6 +130,7 @@ pub async fn render_media_on_web(
   let inliner = Inliner::new()
   let css = @fonts.registered_font_css()
   let audio_frames = []
+  let videos = VideoFrames::new(fps)
   let keyframe_every = (keyframe_interval_in_seconds * fps)
     .round()
     .to_int()
@@ -138,7 +141,7 @@ pub async fn render_media_on_web(
     }
     let node = composition.render_frame(frame)
     audio_frames.push(node.audio_assets(frame))
-    canvas.draw_svg(frame_svg(node, cfg, inliner, css)).wait()
+    canvas.draw_svg(frame_svg(videos.replace(node), cfg, inliner, css)).wait()
     let i = frame - first
     let start = (i.to_double() * 1.0e6 / fps).round()
     let end = ((i + 1).to_double() * 1.0e6 / fps).round()
@@ -177,7 +180,7 @@ pub async fn render_still_on_web(
   let (frame, _) = checked_range(Some((frame, frame)), cfg.duration_in_frames)
   let canvas = Canvas::new(scaled(cfg.width, scale), scaled(cfg.height, scale))
   let svg = frame_svg(
-    composition.render_frame(frame),
+    VideoFrames::new(cfg.fps).replace(composition.render_frame(frame)),
     cfg,
     Inliner::new(),
     @fonts.registered_font_css(),

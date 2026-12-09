@@ -28,6 +28,7 @@ fn make_asset(
 ) -> @ui.AudioAsset {
   {
     id,
+    kind: Audio,
     src,
     frame,
     media_frame: media_frame.unwrap_or(frame.to_double()),
@@ -229,4 +230,64 @@ test "Dont skip assets" {
     ("audio", 0, 2934),
     ("video", 180, 40),
   ])
+}
+
+///|
+test "video shows the clip and reports its sound unless muted" {
+  let config : @core.VideoConfig = {
+    id: "my-comp",
+    width: 1080,
+    height: 1080,
+    fps: 30.0,
+    duration_in_frames: 1000,
+  }
+  let tree = (muted : Bool) => {
+    @ui.Ctx::root(config, 12.0)
+    |> ctx => {
+      @ui.video(ctx, "clip.mp4", muted~, playback_rate=2.0, style=[
+        ("width", "50%"),
+      ])
+    }
+  }
+  guard tree(false) is Element(e) else { fail("expected an element") }
+  assert_eq(e.tag, "video")
+  assert_eq(e.style, [("width", "50%")])
+  guard @ui.media_settings(e) is Some(settings) else { fail("no settings") }
+  assert_eq(settings.kind, Video)
+  assert_eq(settings.media_frame, 24.0)
+  assert_eq(settings.muted, false)
+  let assets = tree(false).audio_assets(12)
+  assert_eq(assets.map(a => (a.kind, a.src)), [(Video, "clip.mp4")])
+  // Muted: the picture stays, the sound goes.
+  let muted = tree(true)
+  assert_true(muted is Element({ tag: "video", .. }))
+  assert_eq(muted.audio_assets(12), [])
+}
+
+///|
+test "source_time wraps loops and ends with the source" {
+  let settings = (media_frame : Double, loop_ : Bool, trim_after : Double?) => @ui.MediaSettings::{
+    id: "v",
+    kind: Video,
+    src: "clip.mp4",
+    media_frame,
+    volume: 1.0,
+    playback_rate: 1.0,
+    trim_before: 30.0,
+    trim_after,
+    loop_,
+    muted: false,
+  }
+  assert_eq(settings(45.0, false, None).source_time(30.0), Some(1.5))
+  // A 3 s file: past its end only a loop has a time.
+  assert_eq(settings(100.0, false, None).source_time(30.0, duration=3.0), None)
+  guard settings(100.0, true, None).source_time(30.0, duration=3.0) is Some(t) else {
+    fail("expected a time")
+  }
+  assert_true((t - 4.0 / 3.0).abs() < 1.0e-12)
+  // trim_after ends the loop before the file does.
+  assert_eq(
+    settings(75.0, true, Some(60.0)).source_time(30.0, duration=3.0),
+    Some(1.5),
+  )
 }
