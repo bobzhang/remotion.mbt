@@ -1,6 +1,6 @@
 name = "bobzhang/remotion"
 
-version = "0.7.0"
+version = "0.7.1"
 
 readme = "README.mbt.md"
 
@@ -12,4 +12,4 @@ keywords = [ "remotion", "video", "animation", "interpolate", "spring", "svg" ]
 
 preferred_target = "js"
 
-description = "MoonBit port of Remotion: interpolate, spring, easing, colors, SVG paths, shapes, noise and a DOM frame renderer for the JS backend"
+description = "MoonBit port of Remotion: make videos in code, play them in the browser and export MP4 with images, fonts, audio and video clips"

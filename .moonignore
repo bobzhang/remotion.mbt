@@ -1,0 +1,13 @@
+# Not part of the published package: the starter template is fetched from
+# GitHub by `moon new`, and the demos' media files are only for the site.
+template/
+examples/*/assets/
+_site/
+_build/
+target/
+.mooncakes/
+.repos/
+node_modules/
+*.log
+.DS_Store
+.claude/

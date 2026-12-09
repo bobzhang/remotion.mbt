@@ -32,3 +32,9 @@ jobs:
         run: moon test --target wasm-gc
       - name: Build demo
         run: moon build --target js
+      - name: Build the starter template, as a new user would
+        run: |
+          moon new "$RUNNER_TEMP/my-video" --template "$GITHUB_WORKSPACE" --subdir template --user ci --name my_video
+          cd "$RUNNER_TEMP/my-video"
+          moon update
+          moon build --target js

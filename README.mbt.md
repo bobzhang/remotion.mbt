@@ -10,6 +10,22 @@ Ported from Remotion `4.0.549`. Remotion's React layer is replaced by a small
 React-free component model (`ui`), so the same frame math drives plain
 MoonBit functions instead of hooks.
 
+## Getting started
+
+Create a project from the starter template, build it and open it:
+
+```bash
+moon update
+moon new my-video --template bobzhang/remotion.mbt --subdir template
+cd my-video
+moon build --target js
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000: a two-scene video with a player and an
+**Export MP4** button. Its README (`template/README.md` here) explains how
+the video is put together and where to go from there.
+
 ## Packages
 
 | Package | Ports | Highlights |

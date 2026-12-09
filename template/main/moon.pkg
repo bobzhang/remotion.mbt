@@ -1,0 +1,10 @@
+import {
+  "bobzhang/remotion/core",
+  "bobzhang/remotion/ui",
+  "bobzhang/remotion/transitions",
+  "bobzhang/remotion/web_renderer",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
