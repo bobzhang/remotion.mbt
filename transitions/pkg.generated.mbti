@@ -1,0 +1,113 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/transitions"
+
+import {
+  "bobzhang/remotion/core",
+  "bobzhang/remotion/ui",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn clock_wipe(width~ : Double, height~ : Double, outer_enter_style? : Array[(String, String)], outer_exit_style? : Array[(String, String)], inner_enter_style? : Array[(String, String)], inner_exit_style? : Array[(String, String)]) -> TransitionPresentation
+
+pub fn cube(direction~ : SlideDirection, perspective? : Double) -> TransitionPresentation
+
+pub fn fade(enter_style? : Array[(String, String)], exit_style? : Array[(String, String)], should_fade_out_exiting_scene? : Bool) -> TransitionPresentation
+
+pub fn flip(direction? : SlideDirection, perspective? : Double, outer_enter_style? : Array[(String, String)], outer_exit_style? : Array[(String, String)], inner_enter_style? : Array[(String, String)], inner_exit_style? : Array[(String, String)]) -> TransitionPresentation
+
+pub fn iris(width~ : Double, height~ : Double, outer_enter_style? : Array[(String, String)], outer_exit_style? : Array[(String, String)], inner_enter_style? : Array[(String, String)], inner_exit_style? : Array[(String, String)]) -> TransitionPresentation
+
+pub fn linear_timing(duration_in_frames~ : Double, easing? : @core.Easing) -> TransitionTiming
+
+pub fn none(enter_style? : Array[(String, String)], exit_style? : Array[(String, String)]) -> TransitionPresentation
+
+pub fn overlay(Double, offset? : Double, render~ : (@ui.Ctx) -> @ui.Node raise?) -> TransitionSeriesItem
+
+pub fn push_cut(cut_progress? : Double, outgoing_scale? : Double, incoming_start_scale? : Double, incoming_end_scale? : Double, transform_origin? : String, flash_color? : String, flash_opacity? : Double, flash_frames? : Double, outer_enter_style? : Array[(String, String)], outer_exit_style? : Array[(String, String)], inner_enter_style? : Array[(String, String)], inner_exit_style? : Array[(String, String)]) -> TransitionPresentation raise @core.RemotionError
+
+pub fn sequence(Double, offset? : Double, playback_rate? : Double, trim_before? : Double, freeze? : Double, layout? : @ui.Layout, name? : String, style? : Array[(String, String)], render~ : (@ui.Ctx) -> @ui.Node raise?) -> TransitionSeriesItem
+
+pub fn slide(direction? : SlideDirection, enter_style? : Array[(String, String)], exit_style? : Array[(String, String)]) -> TransitionPresentation
+
+pub fn spring_timing(config? : @core.SpringConfig, duration_in_frames? : Double, duration_rest_threshold? : Double, reverse? : Bool) -> TransitionTiming
+
+pub fn transition(timing~ : TransitionTiming, presentation? : TransitionPresentation) -> TransitionSeriesItem
+
+pub fn transition_progress(@ui.Ctx) -> TransitionState
+
+pub fn transition_series(@ui.Ctx, Array[TransitionSeriesItem], from? : Double, duration_in_frames? : Double, playback_rate? : Double, layout? : @ui.Layout, name? : String, style? : Array[(String, String)]) -> @ui.Node raise
+
+pub fn wipe(direction? : WipeDirection, outer_enter_style? : Array[(String, String)], outer_exit_style? : Array[(String, String)], inner_enter_style? : Array[(String, String)], inner_exit_style? : Array[(String, String)]) -> TransitionPresentation
+
+// Errors
+
+// Types and methods
+type OverlayItem
+
+#derive(@debug.Debug)
+pub(all) struct PresentationContext {
+  progress : Double
+  direction : PresentationDirection
+  duration_in_frames : Double
+  width : Int32
+  height : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PresentationDirection {
+  Entering
+  Exiting
+}
+
+type SceneItem
+
+#derive(Eq, @debug.Debug)
+pub(all) enum SlideDirection {
+  FromLeft
+  FromTop
+  FromRight
+  FromBottom
+}
+
+pub struct TransitionPresentation {
+  // private fields
+}
+pub fn TransitionPresentation::apply(Self, PresentationContext, @ui.Node) -> @ui.Node raise
+pub fn TransitionPresentation::new((PresentationContext, @ui.Node) -> @ui.Node raise?) -> Self
+
+pub enum TransitionSeriesItem {
+  Scene(SceneItem)
+  Transition(TransitionTiming, TransitionPresentation?)
+  Overlay(OverlayItem)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TransitionState {
+  entering : Double
+  exiting : Double
+  is_in_transition_series : Bool
+}
+
+pub struct TransitionTiming {
+  // private fields
+}
+pub fn TransitionTiming::duration_in_frames(Self, fps~ : Double) -> Double raise
+pub fn TransitionTiming::new(duration_in_frames~ : (Double) -> Double raise?, progress~ : (Double, Double) -> Double raise?) -> Self
+pub fn TransitionTiming::progress(Self, frame~ : Double, fps~ : Double) -> Double raise
+
+#derive(Eq, @debug.Debug)
+pub(all) enum WipeDirection {
+  FromLeft
+  FromTopLeft
+  FromTop
+  FromTopRight
+  FromRight
+  FromBottomRight
+  FromBottom
+  FromBottomLeft
+}
+
+// Type aliases
+
+// Traits

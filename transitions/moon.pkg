@@ -1,0 +1,7 @@
+import {
+  "bobzhang/remotion/core",
+  "bobzhang/remotion/ui",
+  "bobzhang/remotion/paths",
+  "bobzhang/remotion/shapes",
+  "moonbitlang/core/double",
+}

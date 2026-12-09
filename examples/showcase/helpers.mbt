@@ -128,14 +128,20 @@ fn caption(
 }
 
 ///|
-/// Wraps a scene with a fade/zoom in and out so overlapping scenes crossfade.
+/// Wraps a scene; the first fades in from black and the last fades out, so
+/// the video loops seamlessly.
 fn scene(
   ctx : @ui.Ctx,
   duration : Double,
   render : (@ui.Ctx) -> @ui.Node raise,
+  fade_in~ : Bool = false,
   fade_out~ : Bool = false,
 ) -> @ui.Node raise {
-  let fade_in = ctx.interpolate([0, 15], [0, 1], extrapolate=Clamp)
+  let fade_in = if fade_in {
+    ctx.interpolate([0, 15], [0, 1], extrapolate=Clamp)
+  } else {
+    1.0
+  }
   let fade_out = if fade_out {
     ctx.interpolate([duration - 20.0, duration], [1, 0], extrapolate=Clamp)
   } else {
@@ -147,6 +153,7 @@ fn scene(
       ("opacity", num(@core.js_round(fade_in * fade_out * 1000.0) / 1000.0)),
       ("transform", "scale(\{num(zoom)})"),
       ("overflow", "hidden"),
+      ("background", "black"),
     ],
     children=[render(ctx)],
   )

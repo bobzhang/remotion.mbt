@@ -5,6 +5,7 @@ import {
   "bobzhang/remotion/paths",
   "bobzhang/remotion/shapes",
   "bobzhang/remotion/animation_utils" @au,
+  "bobzhang/remotion/transitions",
   "moonbitlang/core/math",
 }
 

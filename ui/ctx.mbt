@@ -5,6 +5,10 @@ pub struct Ctx {
   pos : @core.TimelinePosition
   config : @core.VideoConfig
   loop_iteration : Int32?
+  /// Progress of the transition this scene is entering with, if any.
+  entering : Double?
+  /// Progress of the transition this scene is exiting with, if any.
+  exiting : Double?
 }
 
 ///|
@@ -18,6 +22,8 @@ pub fn Ctx::root(config : @core.VideoConfig, frame : Double) -> Ctx {
     },
     config,
     loop_iteration: None,
+    entering: None,
+    exiting: None,
   }
 }
 
@@ -104,4 +110,17 @@ pub fn Ctx::spring(
     delay~,
     reverse~,
   )
+}
+
+///|
+/// A context whose scene is entering through a transition at `progress`
+/// (used by `@transitions`; read it back with `Ctx::entering`).
+pub fn Ctx::with_entering(self : Ctx, progress : Double) -> Ctx {
+  { ..self, entering: Some(progress), }
+}
+
+///|
+/// A context whose scene is exiting through a transition at `progress`.
+pub fn Ctx::with_exiting(self : Ctx, progress : Double) -> Ctx {
+  { ..self, exiting: Some(progress), }
 }

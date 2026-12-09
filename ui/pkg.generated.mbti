@@ -52,6 +52,8 @@ pub struct Ctx {
   pos : @core.TimelinePosition
   config : @core.VideoConfig
   loop_iteration : Int32?
+  entering : Double?
+  exiting : Double?
 }
 pub fn Ctx::absolute_frame(Self) -> Double
 pub fn Ctx::current_frame(Self) -> Double
@@ -60,6 +62,8 @@ pub fn Ctx::loop_iteration(Self) -> Int32?
 pub fn Ctx::root(@core.VideoConfig, Double) -> Self
 pub fn Ctx::spring(Self, config? : @core.SpringConfig, from? : Double, to? : Double, duration_in_frames? : Double, duration_rest_threshold? : Double, delay? : Double, reverse? : Bool) -> Double raise @core.RemotionError
 pub fn Ctx::video_config(Self) -> @core.VideoConfig
+pub fn Ctx::with_entering(Self, Double) -> Self
+pub fn Ctx::with_exiting(Self, Double) -> Self
 
 #external
 pub type DomNode
