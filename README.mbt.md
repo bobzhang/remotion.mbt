@@ -98,6 +98,10 @@ entering and exiting transitions. Write your own presentation with
 
 ## Demos
 
+Live: **https://bobzhang.github.io/remotion.mbt/** (built from `main` by
+`.github/workflows/pages.yml`; run `scripts/build-site.sh` to build it
+locally into `_site/`).
+
 - `examples/hello`: a small three-scene video (spring title, noise-driven dots
   in a `loop_`, staggered bar springs).
 - `examples/showcase`: a 29-second, six-scene video that uses every package:

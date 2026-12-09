@@ -1,15 +1,18 @@
 // Generated from the TypeScript implementation of @remotion/paths
-// JS-only: exact outputs depend on the JS Math.sin/cos/acos implementation.
-// (reference outputs computed with Node.js).
+// Outputs were computed with Node.js on arm64; numbers are compared with a
+// tiny tolerance because Math.sin/cos differ in the last bits across CPUs.
 
 ///|
 test "reference: normalize_path 0" {
-  assert_eq(@paths.normalize_path("M 0 0 L 100 0"), "M 0 0 L 100 0")
+  assert_matches_reference(
+    @paths.normalize_path("M 0 0 L 100 0"),
+    "M 0 0 L 100 0",
+  )
 }
 
 ///|
 test "reference: reduce 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(@paths.parse_path("M 0 0 L 100 0")),
     ),
@@ -19,12 +22,15 @@ test "reference: reduce 0" {
 
 ///|
 test "reference: get_length 0" {
-  assert_eq(@paths.get_length("M 0 0 L 100 0").to_string(), "100")
+  assert_matches_reference(
+    @paths.get_length("M 0 0 L 100 0").to_string(),
+    "100",
+  )
 }
 
 ///|
 test "reference: point 0 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 L 100 0",
@@ -37,7 +43,7 @@ test "reference: point 0 0" {
 
 ///|
 test "reference: tangent 0 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 L 100 0",
@@ -50,7 +56,7 @@ test "reference: tangent 0 0" {
 
 ///|
 test "reference: cut 0 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path("M 0 0 L 100 0", @paths.get_length("M 0 0 L 100 0") * 0),
     "M 0 0",
   )
@@ -58,7 +64,7 @@ test "reference: cut 0 0" {
 
 ///|
 test "reference: point 0 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 L 100 0",
@@ -71,7 +77,7 @@ test "reference: point 0 0.25" {
 
 ///|
 test "reference: tangent 0 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 L 100 0",
@@ -84,7 +90,7 @@ test "reference: tangent 0 0.25" {
 
 ///|
 test "reference: cut 0 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path("M 0 0 L 100 0", @paths.get_length("M 0 0 L 100 0") * 0.25),
     "M 0 0 L 25 0",
   )
@@ -92,7 +98,7 @@ test "reference: cut 0 0.25" {
 
 ///|
 test "reference: point 0 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 L 100 0",
@@ -105,7 +111,7 @@ test "reference: point 0 0.5" {
 
 ///|
 test "reference: tangent 0 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 L 100 0",
@@ -118,7 +124,7 @@ test "reference: tangent 0 0.5" {
 
 ///|
 test "reference: cut 0 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path("M 0 0 L 100 0", @paths.get_length("M 0 0 L 100 0") * 0.5),
     "M 0 0 L 50 0",
   )
@@ -126,7 +132,7 @@ test "reference: cut 0 0.5" {
 
 ///|
 test "reference: point 0 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 L 100 0",
@@ -139,7 +145,7 @@ test "reference: point 0 0.9" {
 
 ///|
 test "reference: tangent 0 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 L 100 0",
@@ -152,7 +158,7 @@ test "reference: tangent 0 0.9" {
 
 ///|
 test "reference: cut 0 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path("M 0 0 L 100 0", @paths.get_length("M 0 0 L 100 0") * 0.9),
     "M 0 0 L 90 0",
   )
@@ -160,22 +166,31 @@ test "reference: cut 0 0.9" {
 
 ///|
 test "reference: bbox 0" {
-  assert_eq(@paths.get_bounding_box("M 0 0 L 100 0").view_box, "0 0 100 0")
+  assert_matches_reference(
+    @paths.get_bounding_box("M 0 0 L 100 0").view_box,
+    "0 0 100 0",
+  )
 }
 
 ///|
 test "reference: reverse 0" {
-  assert_eq(@paths.reverse_path("M 0 0 L 100 0"), "M 100 0 L 0 0")
+  assert_matches_reference(
+    @paths.reverse_path("M 0 0 L 100 0"),
+    "M 100 0 L 0 0",
+  )
 }
 
 ///|
 test "reference: scale 0" {
-  assert_eq(@paths.scale_path("M 0 0 L 100 0", 2, 0.5), "M 0 0 L 200 0")
+  assert_matches_reference(
+    @paths.scale_path("M 0 0 L 100 0", 2, 0.5),
+    "M 0 0 L 200 0",
+  )
 }
 
 ///|
 test "reference: translate 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path("M 0 0 L 100 0", 3.3, -1.1),
     "M 3.3 -1.1 L 103.3 -1.1",
   )
@@ -183,22 +198,28 @@ test "reference: translate 0" {
 
 ///|
 test "reference: reset 0" {
-  assert_eq(@paths.reset_path("M 0 0 L 100 0"), "M 0 0 L 100 0")
+  assert_matches_reference(@paths.reset_path("M 0 0 L 100 0"), "M 0 0 L 100 0")
 }
 
 ///|
 test "reference: center 0" {
-  assert_eq(@paths.center_path("M 0 0 L 100 0"), "M -50 0 L 50 0")
+  assert_matches_reference(
+    @paths.center_path("M 0 0 L 100 0"),
+    "M -50 0 L 50 0",
+  )
 }
 
 ///|
 test "reference: subpaths 0" {
-  assert_eq(@paths.get_subpaths("M 0 0 L 100 0").join("|"), "M 0 0 L 100 0")
+  assert_matches_reference(
+    @paths.get_subpaths("M 0 0 L 100 0").join("|"),
+    "M 0 0 L 100 0",
+  )
 }
 
 ///|
 test "reference: debug 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M 0 0 L 100 0").map(d => d.d + ":" + d.color).join("|"),
     "M -5 -5 L 5 -5 L 5 5 L -5 5 Z:blue|M 95 -5 L 105 -5 L 105 5 L 95 5 Z:red",
   )
@@ -206,7 +227,7 @@ test "reference: debug 0" {
 
 ///|
 test "reference: warp 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M 0 0 L 100 0", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -217,17 +238,23 @@ test "reference: warp 0" {
 
 ///|
 test "reference: evolve 0" {
-  assert_eq(evolve_str(@paths.evolve_path(0.3, "M 0 0 L 100 0")), "100 100/70")
+  assert_matches_reference(
+    evolve_str(@paths.evolve_path(0.3, "M 0 0 L 100 0")),
+    "100 100/70",
+  )
 }
 
 ///|
 test "reference: evolve0 0" {
-  assert_eq(evolve_str(@paths.evolve_path(0, "M 0 0 L 100 0")), "150 150/150")
+  assert_matches_reference(
+    evolve_str(@paths.evolve_path(0, "M 0 0 L 100 0")),
+    "150 150/150",
+  )
 }
 
 ///|
 test "reference: normalize_path 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ),
@@ -237,7 +264,7 @@ test "reference: normalize_path 1" {
 
 ///|
 test "reference: reduce 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path(
@@ -251,7 +278,7 @@ test "reference: reduce 1" {
 
 ///|
 test "reference: get_length 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ).to_string(),
@@ -261,7 +288,7 @@ test "reference: get_length 1" {
 
 ///|
 test "reference: point 1 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -277,7 +304,7 @@ test "reference: point 1 0" {
 
 ///|
 test "reference: tangent 1 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -293,7 +320,7 @@ test "reference: tangent 1 0" {
 
 ///|
 test "reference: cut 1 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       @paths.get_length(
@@ -307,7 +334,7 @@ test "reference: cut 1 0" {
 
 ///|
 test "reference: point 1 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -323,7 +350,7 @@ test "reference: point 1 0.25" {
 
 ///|
 test "reference: tangent 1 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -339,7 +366,7 @@ test "reference: tangent 1 0.25" {
 
 ///|
 test "reference: cut 1 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       @paths.get_length(
@@ -353,7 +380,7 @@ test "reference: cut 1 0.25" {
 
 ///|
 test "reference: point 1 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -369,7 +396,7 @@ test "reference: point 1 0.5" {
 
 ///|
 test "reference: tangent 1 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -385,7 +412,7 @@ test "reference: tangent 1 0.5" {
 
 ///|
 test "reference: cut 1 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       @paths.get_length(
@@ -399,7 +426,7 @@ test "reference: cut 1 0.5" {
 
 ///|
 test "reference: point 1 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -415,7 +442,7 @@ test "reference: point 1 0.9" {
 
 ///|
 test "reference: tangent 1 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -431,7 +458,7 @@ test "reference: tangent 1 0.9" {
 
 ///|
 test "reference: cut 1 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       @paths.get_length(
@@ -445,7 +472,7 @@ test "reference: cut 1 0.9" {
 
 ///|
 test "reference: bbox 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ).view_box,
@@ -455,7 +482,7 @@ test "reference: bbox 1" {
 
 ///|
 test "reference: reverse 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ),
@@ -465,7 +492,7 @@ test "reference: reverse 1" {
 
 ///|
 test "reference: scale 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       2, 0.5,
@@ -476,7 +503,7 @@ test "reference: scale 1" {
 
 ///|
 test "reference: translate 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       3.3, -1.1,
@@ -487,7 +514,7 @@ test "reference: translate 1" {
 
 ///|
 test "reference: reset 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ),
@@ -497,7 +524,7 @@ test "reference: reset 1" {
 
 ///|
 test "reference: center 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ),
@@ -507,7 +534,7 @@ test "reference: center 1" {
 
 ///|
 test "reference: subpaths 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     ).join("|"),
@@ -517,7 +544,7 @@ test "reference: subpaths 1" {
 
 ///|
 test "reference: debug 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
     )
@@ -529,7 +556,7 @@ test "reference: debug 1" {
 
 ///|
 test "reference: warp 1" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path(
       "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
       p => { x: p.x + @math.sin(p.y / 4.0) * 5.0, y: p.y * 1.5, },
@@ -540,7 +567,7 @@ test "reference: warp 1" {
 
 ///|
 test "reference: evolve 1" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(
       @paths.evolve_path(
         0.3, "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -552,7 +579,7 @@ test "reference: evolve 1" {
 
 ///|
 test "reference: evolve0 1" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(
       @paths.evolve_path(
         0, "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
@@ -564,7 +591,7 @@ test "reference: evolve0 1" {
 
 ///|
 test "reference: normalize_path 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path("M 0 0 C 0 100 100 100 100 0"),
     "M 0 0 C 0 100 100 100 100 0",
   )
@@ -572,7 +599,7 @@ test "reference: normalize_path 2" {
 
 ///|
 test "reference: reduce 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path("M 0 0 C 0 100 100 100 100 0"),
@@ -584,7 +611,7 @@ test "reference: reduce 2" {
 
 ///|
 test "reference: get_length 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length("M 0 0 C 0 100 100 100 100 0").to_string(),
     "200.00000000000006",
   )
@@ -592,7 +619,7 @@ test "reference: get_length 2" {
 
 ///|
 test "reference: point 2 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -605,7 +632,7 @@ test "reference: point 2 0" {
 
 ///|
 test "reference: tangent 2 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -618,7 +645,7 @@ test "reference: tangent 2 0" {
 
 ///|
 test "reference: cut 2 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 C 0 100 100 100 100 0",
       @paths.get_length("M 0 0 C 0 100 100 100 100 0") * 0,
@@ -629,7 +656,7 @@ test "reference: cut 2 0" {
 
 ///|
 test "reference: point 2 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -642,7 +669,7 @@ test "reference: point 2 0.25" {
 
 ///|
 test "reference: tangent 2 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -655,7 +682,7 @@ test "reference: tangent 2 0.25" {
 
 ///|
 test "reference: cut 2 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 C 0 100 100 100 100 0",
       @paths.get_length("M 0 0 C 0 100 100 100 100 0") * 0.25,
@@ -666,7 +693,7 @@ test "reference: cut 2 0.25" {
 
 ///|
 test "reference: point 2 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -679,7 +706,7 @@ test "reference: point 2 0.5" {
 
 ///|
 test "reference: tangent 2 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -692,7 +719,7 @@ test "reference: tangent 2 0.5" {
 
 ///|
 test "reference: cut 2 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 C 0 100 100 100 100 0",
       @paths.get_length("M 0 0 C 0 100 100 100 100 0") * 0.5,
@@ -703,7 +730,7 @@ test "reference: cut 2 0.5" {
 
 ///|
 test "reference: point 2 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -716,7 +743,7 @@ test "reference: point 2 0.9" {
 
 ///|
 test "reference: tangent 2 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 C 0 100 100 100 100 0",
@@ -729,7 +756,7 @@ test "reference: tangent 2 0.9" {
 
 ///|
 test "reference: cut 2 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 C 0 100 100 100 100 0",
       @paths.get_length("M 0 0 C 0 100 100 100 100 0") * 0.9,
@@ -740,7 +767,7 @@ test "reference: cut 2 0.9" {
 
 ///|
 test "reference: bbox 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box("M 0 0 C 0 100 100 100 100 0").view_box,
     "0 0 100 75",
   )
@@ -748,7 +775,7 @@ test "reference: bbox 2" {
 
 ///|
 test "reference: reverse 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path("M 0 0 C 0 100 100 100 100 0"),
     "M 100 0 C 100 100 0 100 0 0",
   )
@@ -756,7 +783,7 @@ test "reference: reverse 2" {
 
 ///|
 test "reference: scale 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path("M 0 0 C 0 100 100 100 100 0", 2, 0.5),
     "M 0 0 C 0 50 200 50 200 0",
   )
@@ -764,7 +791,7 @@ test "reference: scale 2" {
 
 ///|
 test "reference: translate 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path("M 0 0 C 0 100 100 100 100 0", 3.3, -1.1),
     "M 3.3 -1.1 C 3.3 98.9 103.3 98.9 103.3 -1.1",
   )
@@ -772,7 +799,7 @@ test "reference: translate 2" {
 
 ///|
 test "reference: reset 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path("M 0 0 C 0 100 100 100 100 0"),
     "M 0 0 C 0 100 100 100 100 0",
   )
@@ -780,7 +807,7 @@ test "reference: reset 2" {
 
 ///|
 test "reference: center 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path("M 0 0 C 0 100 100 100 100 0"),
     "M -50 -37.5 C -50 62.5 50 62.5 50 -37.5",
   )
@@ -788,7 +815,7 @@ test "reference: center 2" {
 
 ///|
 test "reference: subpaths 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths("M 0 0 C 0 100 100 100 100 0").join("|"),
     "M 0 0 C 0 100 100 100 100 0",
   )
@@ -796,7 +823,7 @@ test "reference: subpaths 2" {
 
 ///|
 test "reference: debug 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M 0 0 C 0 100 100 100 100 0")
     .map(d => d.d + ":" + d.color)
     .join("|"),
@@ -806,7 +833,7 @@ test "reference: debug 2" {
 
 ///|
 test "reference: warp 2" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M 0 0 C 0 100 100 100 100 0", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -817,7 +844,7 @@ test "reference: warp 2" {
 
 ///|
 test "reference: evolve 2" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0.3, "M 0 0 C 0 100 100 100 100 0")),
     "200.00000000000006 200.00000000000006/140.00000000000006",
   )
@@ -825,7 +852,7 @@ test "reference: evolve 2" {
 
 ///|
 test "reference: evolve0 2" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0, "M 0 0 C 0 100 100 100 100 0")),
     "300.0000000000001 300.0000000000001/300.0000000000001",
   )
@@ -833,7 +860,7 @@ test "reference: evolve0 2" {
 
 ///|
 test "reference: normalize_path 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path("M10 10a20 20 0 0140 40 20 20 0 1140-40"),
     "M 10 10 A 20 20 0 0 1 50 50 A 20 20 0 1 1 90 10",
   )
@@ -841,7 +868,7 @@ test "reference: normalize_path 3" {
 
 ///|
 test "reference: reduce 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path("M10 10a20 20 0 0140 40 20 20 0 1140-40"),
@@ -853,7 +880,7 @@ test "reference: reduce 3" {
 
 ///|
 test "reference: get_length 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length("M10 10a20 20 0 0140 40 20 20 0 1140-40").to_string(),
     "177.71450549972536",
   )
@@ -861,7 +888,7 @@ test "reference: get_length 3" {
 
 ///|
 test "reference: point 3 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -874,7 +901,7 @@ test "reference: point 3 0" {
 
 ///|
 test "reference: tangent 3 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -887,7 +914,7 @@ test "reference: tangent 3 0" {
 
 ///|
 test "reference: cut 3 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M10 10a20 20 0 0140 40 20 20 0 1140-40",
       @paths.get_length("M10 10a20 20 0 0140 40 20 20 0 1140-40") * 0,
@@ -898,7 +925,7 @@ test "reference: cut 3 0" {
 
 ///|
 test "reference: point 3 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -911,7 +938,7 @@ test "reference: point 3 0.25" {
 
 ///|
 test "reference: tangent 3 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -924,7 +951,7 @@ test "reference: tangent 3 0.25" {
 
 ///|
 test "reference: cut 3 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M10 10a20 20 0 0140 40 20 20 0 1140-40",
       @paths.get_length("M10 10a20 20 0 0140 40 20 20 0 1140-40") * 0.25,
@@ -935,7 +962,7 @@ test "reference: cut 3 0.25" {
 
 ///|
 test "reference: point 3 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -948,7 +975,7 @@ test "reference: point 3 0.5" {
 
 ///|
 test "reference: tangent 3 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -961,7 +988,7 @@ test "reference: tangent 3 0.5" {
 
 ///|
 test "reference: cut 3 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M10 10a20 20 0 0140 40 20 20 0 1140-40",
       @paths.get_length("M10 10a20 20 0 0140 40 20 20 0 1140-40") * 0.5,
@@ -972,7 +999,7 @@ test "reference: cut 3 0.5" {
 
 ///|
 test "reference: point 3 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -985,7 +1012,7 @@ test "reference: point 3 0.9" {
 
 ///|
 test "reference: tangent 3 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M10 10a20 20 0 0140 40 20 20 0 1140-40",
@@ -998,7 +1025,7 @@ test "reference: tangent 3 0.9" {
 
 ///|
 test "reference: cut 3 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M10 10a20 20 0 0140 40 20 20 0 1140-40",
       @paths.get_length("M10 10a20 20 0 0140 40 20 20 0 1140-40") * 0.9,
@@ -1009,7 +1036,7 @@ test "reference: cut 3 0.9" {
 
 ///|
 test "reference: bbox 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box("M10 10a20 20 0 0140 40 20 20 0 1140-40").view_box,
     "10 1.7150842657675678 79.99999988198884 48.2849158522436",
   )
@@ -1017,7 +1044,7 @@ test "reference: bbox 3" {
 
 ///|
 test "reference: reverse 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path("M10 10a20 20 0 0140 40 20 20 0 1140-40"),
     "M 89.99999988198884 9.999999881988838 C 82.85468808784094 2.854687979426071 72.44016917420944 0.064126001482677 62.67949166992439 2.6794916504575745 C 52.91881416563933 5.294857299432472 45.29485719864395 12.918814311413453 42.67949160726249 22.679491831130626 C 40.06412601588104 32.440169350847796 42.8546880552759 42.85468824801342 49.99999988198884 50.000000118011165 C 61.04569471251043 38.95430511989471 61.045694670996895 21.045695275652314 49.99999978926575 10.000000328745404 C 38.954304907534606 -1.0456946181615052 21.04569506329221 -1.045694765345825 10 10",
   )
@@ -1025,7 +1052,7 @@ test "reference: reverse 3" {
 
 ///|
 test "reference: scale 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path("M10 10a20 20 0 0140 40 20 20 0 1140-40", 2, 0.5),
     "M 10 5.8575421328837844 C 32.09139012658442 0.33469475021087125 67.90860981506921 0.33469482380303117 89.9999995785315 5.857542297256487 C 112.09138934199379 11.38038977070994 112.09138942502086 20.334694692831143 89.99999976397768 25.85754219188937 C 75.7093761105518 22.284886256890495 70.12825203176207 17.07762680830768 75.35898321452498 12.197288048449096 C 80.5897143972879 7.316949288590511 95.83762833127867 3.5049707826000196 115.35898333984878 2.1972879581125713 C 134.8803383484189 0.8896051336251224 155.70937617568188 2.2848861225968196 169.99999976397768 5.857542073878204",
   )
@@ -1033,7 +1060,7 @@ test "reference: scale 3" {
 
 ///|
 test "reference: translate 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path("M10 10a20 20 0 0140 40 20 20 0 1140-40", 3.3, -1.1),
     "M 13.3 8.9 a 20 20 0 0 1 40 40 a 20 20 0 1 1 40 -40",
   )
@@ -1041,7 +1068,7 @@ test "reference: translate 3" {
 
 ///|
 test "reference: reset 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path("M10 10a20 20 0 0140 40 20 20 0 1140-40"),
     "M 0 8.284915734232433 a 20 20 0 0 1 40 40 a 20 20 0 1 1 40 -40",
   )
@@ -1049,7 +1076,7 @@ test "reference: reset 3" {
 
 ///|
 test "reference: center 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path("M10 10a20 20 0 0140 40 20 20 0 1140-40"),
     "M -39.99999994099442 -15.857542191889365 a 20 20 0 0 1 40 40 a 20 20 0 1 1 40 -40",
   )
@@ -1057,7 +1084,7 @@ test "reference: center 3" {
 
 ///|
 test "reference: subpaths 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths("M10 10a20 20 0 0140 40 20 20 0 1140-40").join("|"),
     "M 10 10 a 20 20 0 0 1 40 40 a 20 20 0 1 1 40 -40",
   )
@@ -1065,7 +1092,7 @@ test "reference: subpaths 3" {
 
 ///|
 test "reference: debug 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M10 10a20 20 0 0140 40 20 20 0 1140-40")
     .map(d => d.d + ":" + d.color)
     .join("|"),
@@ -1075,7 +1102,7 @@ test "reference: debug 3" {
 
 ///|
 test "reference: warp 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M10 10a20 20 0 0140 40 20 20 0 1140-40", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -1086,7 +1113,7 @@ test "reference: warp 3" {
 
 ///|
 test "reference: evolve 3" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(
       @paths.evolve_path(0.3, "M10 10a20 20 0 0140 40 20 20 0 1140-40"),
     ),
@@ -1096,7 +1123,7 @@ test "reference: evolve 3" {
 
 ///|
 test "reference: evolve0 3" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0, "M10 10a20 20 0 0140 40 20 20 0 1140-40")),
     "266.571758249588 266.571758249588/266.571758249588",
   )
@@ -1104,7 +1131,7 @@ test "reference: evolve0 3" {
 
 ///|
 test "reference: normalize_path 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path("M 1e2 .5-.5.5 L1.5.5e1 3,4"),
     "M 100 0.5 L -0.5 0.5 L 1.5 5 L 3 4",
   )
@@ -1112,7 +1139,7 @@ test "reference: normalize_path 4" {
 
 ///|
 test "reference: reduce 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path("M 1e2 .5-.5.5 L1.5.5e1 3,4"),
@@ -1124,7 +1151,7 @@ test "reference: reduce 4" {
 
 ///|
 test "reference: get_length 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length("M 1e2 .5-.5.5 L1.5.5e1 3,4").to_string(),
     "107.22720453863005",
   )
@@ -1132,7 +1159,7 @@ test "reference: get_length 4" {
 
 ///|
 test "reference: point 4 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1145,7 +1172,7 @@ test "reference: point 4 0" {
 
 ///|
 test "reference: tangent 4 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1158,7 +1185,7 @@ test "reference: tangent 4 0" {
 
 ///|
 test "reference: cut 4 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 1e2 .5-.5.5 L1.5.5e1 3,4",
       @paths.get_length("M 1e2 .5-.5.5 L1.5.5e1 3,4") * 0,
@@ -1169,7 +1196,7 @@ test "reference: cut 4 0" {
 
 ///|
 test "reference: point 4 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1182,7 +1209,7 @@ test "reference: point 4 0.25" {
 
 ///|
 test "reference: tangent 4 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1195,7 +1222,7 @@ test "reference: tangent 4 0.25" {
 
 ///|
 test "reference: cut 4 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 1e2 .5-.5.5 L1.5.5e1 3,4",
       @paths.get_length("M 1e2 .5-.5.5 L1.5.5e1 3,4") * 0.25,
@@ -1206,7 +1233,7 @@ test "reference: cut 4 0.25" {
 
 ///|
 test "reference: point 4 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1219,7 +1246,7 @@ test "reference: point 4 0.5" {
 
 ///|
 test "reference: tangent 4 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1232,7 +1259,7 @@ test "reference: tangent 4 0.5" {
 
 ///|
 test "reference: cut 4 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 1e2 .5-.5.5 L1.5.5e1 3,4",
       @paths.get_length("M 1e2 .5-.5.5 L1.5.5e1 3,4") * 0.5,
@@ -1243,7 +1270,7 @@ test "reference: cut 4 0.5" {
 
 ///|
 test "reference: point 4 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1256,7 +1283,7 @@ test "reference: point 4 0.9" {
 
 ///|
 test "reference: tangent 4 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 1e2 .5-.5.5 L1.5.5e1 3,4",
@@ -1269,7 +1296,7 @@ test "reference: tangent 4 0.9" {
 
 ///|
 test "reference: cut 4 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 1e2 .5-.5.5 L1.5.5e1 3,4",
       @paths.get_length("M 1e2 .5-.5.5 L1.5.5e1 3,4") * 0.9,
@@ -1280,7 +1307,7 @@ test "reference: cut 4 0.9" {
 
 ///|
 test "reference: bbox 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box("M 1e2 .5-.5.5 L1.5.5e1 3,4").view_box,
     "-0.5 0.5 100.5 4.5",
   )
@@ -1288,7 +1315,7 @@ test "reference: bbox 4" {
 
 ///|
 test "reference: reverse 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path("M 1e2 .5-.5.5 L1.5.5e1 3,4"),
     "M 3 4 L 1.5 5 L -0.5 0.5 L 100 0.5",
   )
@@ -1296,7 +1323,7 @@ test "reference: reverse 4" {
 
 ///|
 test "reference: scale 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path("M 1e2 .5-.5.5 L1.5.5e1 3,4", 2, 0.5),
     "M 200.5 0.5 L -0.5 0.5 L 3.5 2.75 L 6.5 2.25",
   )
@@ -1304,7 +1331,7 @@ test "reference: scale 4" {
 
 ///|
 test "reference: translate 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path("M 1e2 .5-.5.5 L1.5.5e1 3,4", 3.3, -1.1),
     "M 103.3 -0.6000000000000001 L 2.8 -0.6000000000000001 L 4.8 3.9 L 6.3 2.9",
   )
@@ -1312,7 +1339,7 @@ test "reference: translate 4" {
 
 ///|
 test "reference: reset 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path("M 1e2 .5-.5.5 L1.5.5e1 3,4"),
     "M 100.5 0 L 0 0 L 2 4.5 L 3.5 3.5",
   )
@@ -1320,7 +1347,7 @@ test "reference: reset 4" {
 
 ///|
 test "reference: center 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path("M 1e2 .5-.5.5 L1.5.5e1 3,4"),
     "M 50.25 -2.25 L -50.25 -2.25 L -48.25 2.25 L -46.75 1.25",
   )
@@ -1328,7 +1355,7 @@ test "reference: center 4" {
 
 ///|
 test "reference: subpaths 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths("M 1e2 .5-.5.5 L1.5.5e1 3,4").join("|"),
     "M 100 0.5 L -0.5 0.5 L 1.5 5 L 3 4",
   )
@@ -1336,7 +1363,7 @@ test "reference: subpaths 4" {
 
 ///|
 test "reference: debug 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M 1e2 .5-.5.5 L1.5.5e1 3,4")
     .map(d => d.d + ":" + d.color)
     .join("|"),
@@ -1346,7 +1373,7 @@ test "reference: debug 4" {
 
 ///|
 test "reference: warp 4" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M 1e2 .5-.5.5 L1.5.5e1 3,4", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -1357,7 +1384,7 @@ test "reference: warp 4" {
 
 ///|
 test "reference: evolve 4" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0.3, "M 1e2 .5-.5.5 L1.5.5e1 3,4")),
     "107.22720453863005 107.22720453863005/75.05904317704103",
   )
@@ -1365,7 +1392,7 @@ test "reference: evolve 4" {
 
 ///|
 test "reference: evolve0 4" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0, "M 1e2 .5-.5.5 L1.5.5e1 3,4")),
     "160.84080680794506 160.84080680794506/160.84080680794506",
   )
@@ -1373,7 +1400,7 @@ test "reference: evolve0 4" {
 
 ///|
 test "reference: normalize_path 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path("M 0 0 Q 50 100 100 0 T 200 0"),
     "M 0 0 Q 50 100 100 0 T 200 0",
   )
@@ -1381,7 +1408,7 @@ test "reference: normalize_path 5" {
 
 ///|
 test "reference: reduce 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path("M 0 0 Q 50 100 100 0 T 200 0"),
@@ -1393,7 +1420,7 @@ test "reference: reduce 5" {
 
 ///|
 test "reference: get_length 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length("M 0 0 Q 50 100 100 0 T 200 0").to_string(),
     "295.7885715089195",
   )
@@ -1401,7 +1428,7 @@ test "reference: get_length 5" {
 
 ///|
 test "reference: point 5 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1414,7 +1441,7 @@ test "reference: point 5 0" {
 
 ///|
 test "reference: tangent 5 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1427,7 +1454,7 @@ test "reference: tangent 5 0" {
 
 ///|
 test "reference: cut 5 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 Q 50 100 100 0 T 200 0",
       @paths.get_length("M 0 0 Q 50 100 100 0 T 200 0") * 0,
@@ -1438,7 +1465,7 @@ test "reference: cut 5 0" {
 
 ///|
 test "reference: point 5 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1451,7 +1478,7 @@ test "reference: point 5 0.25" {
 
 ///|
 test "reference: tangent 5 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1464,7 +1491,7 @@ test "reference: tangent 5 0.25" {
 
 ///|
 test "reference: cut 5 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 Q 50 100 100 0 T 200 0",
       @paths.get_length("M 0 0 Q 50 100 100 0 T 200 0") * 0.25,
@@ -1475,7 +1502,7 @@ test "reference: cut 5 0.25" {
 
 ///|
 test "reference: point 5 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1488,7 +1515,7 @@ test "reference: point 5 0.5" {
 
 ///|
 test "reference: tangent 5 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1501,7 +1528,7 @@ test "reference: tangent 5 0.5" {
 
 ///|
 test "reference: cut 5 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 Q 50 100 100 0 T 200 0",
       @paths.get_length("M 0 0 Q 50 100 100 0 T 200 0") * 0.5,
@@ -1512,7 +1539,7 @@ test "reference: cut 5 0.5" {
 
 ///|
 test "reference: point 5 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1525,7 +1552,7 @@ test "reference: point 5 0.9" {
 
 ///|
 test "reference: tangent 5 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 Q 50 100 100 0 T 200 0",
@@ -1538,7 +1565,7 @@ test "reference: tangent 5 0.9" {
 
 ///|
 test "reference: cut 5 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 Q 50 100 100 0 T 200 0",
       @paths.get_length("M 0 0 Q 50 100 100 0 T 200 0") * 0.9,
@@ -1549,7 +1576,7 @@ test "reference: cut 5 0.9" {
 
 ///|
 test "reference: bbox 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box("M 0 0 Q 50 100 100 0 T 200 0").view_box,
     "0 -49.999999999999986 200.0000000000001 99.99999999999997",
   )
@@ -1557,7 +1584,7 @@ test "reference: bbox 5" {
 
 ///|
 test "reference: reverse 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path("M 0 0 Q 50 100 100 0 T 200 0"),
     "M 200 0 C 166.66666666666669 -66.66666666666666 133.33333333333331 -66.66666666666666 100 0 C 66.66666666666667 66.66666666666666 33.33333333333333 66.66666666666666 0 0",
   )
@@ -1565,7 +1592,7 @@ test "reference: reverse 5" {
 
 ///|
 test "reference: scale 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path("M 0 0 Q 50 100 100 0 T 200 0", 2, 0.5),
     "M 0 -24.999999999999993 C 66.66666666666666 8.333333333333336 133.33333333333334 8.333333333333336 200 -24.999999999999993 C 266.66666666666663 -58.33333333333332 333.33333333333337 -58.33333333333332 400 -24.999999999999993",
   )
@@ -1573,7 +1600,7 @@ test "reference: scale 5" {
 
 ///|
 test "reference: translate 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path("M 0 0 Q 50 100 100 0 T 200 0", 3.3, -1.1),
     "M 3.3 -1.1 Q 53.3 98.9 103.3 -1.1 T 203.3 -1.1",
   )
@@ -1581,7 +1608,7 @@ test "reference: translate 5" {
 
 ///|
 test "reference: reset 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path("M 0 0 Q 50 100 100 0 T 200 0"),
     "M 0 49.999999999999986 Q 50 150 100 49.999999999999986 T 200 49.999999999999986",
   )
@@ -1589,7 +1616,7 @@ test "reference: reset 5" {
 
 ///|
 test "reference: center 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path("M 0 0 Q 50 100 100 0 T 200 0"),
     "M -100.00000000000006 0 Q -50.00000000000006 100 -5.684341886080802e-14 0 T 99.99999999999994 0",
   )
@@ -1597,7 +1624,7 @@ test "reference: center 5" {
 
 ///|
 test "reference: subpaths 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths("M 0 0 Q 50 100 100 0 T 200 0").join("|"),
     "M 0 0 Q 50 100 100 0 T 200 0",
   )
@@ -1605,7 +1632,7 @@ test "reference: subpaths 5" {
 
 ///|
 test "reference: debug 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M 0 0 Q 50 100 100 0 T 200 0")
     .map(d => d.d + ":" + d.color)
     .join("|"),
@@ -1615,7 +1642,7 @@ test "reference: debug 5" {
 
 ///|
 test "reference: warp 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M 0 0 Q 50 100 100 0 T 200 0", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -1626,7 +1653,7 @@ test "reference: warp 5" {
 
 ///|
 test "reference: evolve 5" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0.3, "M 0 0 Q 50 100 100 0 T 200 0")),
     "295.7885715089195 295.7885715089195/207.05200005624368",
   )
@@ -1634,7 +1661,7 @@ test "reference: evolve 5" {
 
 ///|
 test "reference: evolve0 5" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0, "M 0 0 Q 50 100 100 0 T 200 0")),
     "443.6828572633793 443.6828572633793/443.6828572633793",
   )
@@ -1642,7 +1669,7 @@ test "reference: evolve0 5" {
 
 ///|
 test "reference: normalize_path 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path("M 0 0 S 50 50 100 0 s 50 -50 100 0"),
     "M 0 0 S 50 50 100 0 S 150 -50 200 0",
   )
@@ -1650,7 +1677,7 @@ test "reference: normalize_path 6" {
 
 ///|
 test "reference: reduce 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path("M 0 0 S 50 50 100 0 s 50 -50 100 0"),
@@ -1662,7 +1689,7 @@ test "reference: reduce 6" {
 
 ///|
 test "reference: get_length 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length("M 0 0 S 50 50 100 0 s 50 -50 100 0").to_string(),
     "239.6051269879108",
   )
@@ -1670,7 +1697,7 @@ test "reference: get_length 6" {
 
 ///|
 test "reference: point 6 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1683,7 +1710,7 @@ test "reference: point 6 0" {
 
 ///|
 test "reference: tangent 6 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1696,7 +1723,7 @@ test "reference: tangent 6 0" {
 
 ///|
 test "reference: cut 6 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 S 50 50 100 0 s 50 -50 100 0",
       @paths.get_length("M 0 0 S 50 50 100 0 s 50 -50 100 0") * 0,
@@ -1707,7 +1734,7 @@ test "reference: cut 6 0" {
 
 ///|
 test "reference: point 6 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1720,7 +1747,7 @@ test "reference: point 6 0.25" {
 
 ///|
 test "reference: tangent 6 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1733,7 +1760,7 @@ test "reference: tangent 6 0.25" {
 
 ///|
 test "reference: cut 6 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 S 50 50 100 0 s 50 -50 100 0",
       @paths.get_length("M 0 0 S 50 50 100 0 s 50 -50 100 0") * 0.25,
@@ -1744,7 +1771,7 @@ test "reference: cut 6 0.25" {
 
 ///|
 test "reference: point 6 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1757,7 +1784,7 @@ test "reference: point 6 0.5" {
 
 ///|
 test "reference: tangent 6 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1770,7 +1797,7 @@ test "reference: tangent 6 0.5" {
 
 ///|
 test "reference: cut 6 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 S 50 50 100 0 s 50 -50 100 0",
       @paths.get_length("M 0 0 S 50 50 100 0 s 50 -50 100 0") * 0.5,
@@ -1781,7 +1808,7 @@ test "reference: cut 6 0.5" {
 
 ///|
 test "reference: point 6 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1794,7 +1821,7 @@ test "reference: point 6 0.9" {
 
 ///|
 test "reference: tangent 6 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 0 0 S 50 50 100 0 s 50 -50 100 0",
@@ -1807,7 +1834,7 @@ test "reference: tangent 6 0.9" {
 
 ///|
 test "reference: cut 6 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 0 0 S 50 50 100 0 s 50 -50 100 0",
       @paths.get_length("M 0 0 S 50 50 100 0 s 50 -50 100 0") * 0.9,
@@ -1818,7 +1845,7 @@ test "reference: cut 6 0.9" {
 
 ///|
 test "reference: bbox 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box("M 0 0 S 50 50 100 0 s 50 -50 100 0").view_box,
     "0 -37.5 200 59.72222222222222",
   )
@@ -1826,7 +1853,7 @@ test "reference: bbox 6" {
 
 ///|
 test "reference: reverse 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path("M 0 0 S 50 50 100 0 s 50 -50 100 0"),
     "M 200 0 C 150 -50 150 -50 100 0 C 50 50 0 0 0 0",
   )
@@ -1834,7 +1861,7 @@ test "reference: reverse 6" {
 
 ///|
 test "reference: scale 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path("M 0 0 S 50 50 100 0 s 50 -50 100 0", 2, 0.5),
     "M 0 -18.75 C 0 -18.75 100 6.25 200 -18.75 C 300 -43.75 300 -43.75 400 -18.75",
   )
@@ -1842,7 +1869,7 @@ test "reference: scale 6" {
 
 ///|
 test "reference: translate 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path("M 0 0 S 50 50 100 0 s 50 -50 100 0", 3.3, -1.1),
     "M 3.3 -1.1 S 53.3 48.9 103.3 -1.1 s 50 -50 100 0",
   )
@@ -1850,7 +1877,7 @@ test "reference: translate 6" {
 
 ///|
 test "reference: reset 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path("M 0 0 S 50 50 100 0 s 50 -50 100 0"),
     "M 0 37.5 S 50 87.5 100 37.5 s 50 -50 100 0",
   )
@@ -1858,7 +1885,7 @@ test "reference: reset 6" {
 
 ///|
 test "reference: center 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path("M 0 0 S 50 50 100 0 s 50 -50 100 0"),
     "M -100 7.638888888888889 S -50 57.638888888888886 0 7.638888888888889 s 50 -50 100 0",
   )
@@ -1866,7 +1893,7 @@ test "reference: center 6" {
 
 ///|
 test "reference: subpaths 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths("M 0 0 S 50 50 100 0 s 50 -50 100 0").join("|"),
     "M 0 0 S 50 50 100 0 s 50 -50 100 0",
   )
@@ -1874,7 +1901,7 @@ test "reference: subpaths 6" {
 
 ///|
 test "reference: debug 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M 0 0 S 50 50 100 0 s 50 -50 100 0")
     .map(d => d.d + ":" + d.color)
     .join("|"),
@@ -1884,7 +1911,7 @@ test "reference: debug 6" {
 
 ///|
 test "reference: warp 6" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M 0 0 S 50 50 100 0 s 50 -50 100 0", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -1895,7 +1922,7 @@ test "reference: warp 6" {
 
 ///|
 test "reference: evolve 6" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0.3, "M 0 0 S 50 50 100 0 s 50 -50 100 0")),
     "239.6051269879108 239.6051269879108/167.7235888915376",
   )
@@ -1903,7 +1930,7 @@ test "reference: evolve 6" {
 
 ///|
 test "reference: evolve0 6" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(@paths.evolve_path(0, "M 0 0 S 50 50 100 0 s 50 -50 100 0")),
     "359.4076904818662 359.4076904818662/359.4076904818662",
   )
@@ -1911,7 +1938,7 @@ test "reference: evolve0 6" {
 
 ///|
 test "reference: normalize_path 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.normalize_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
     "M 20 20 M 30 30 L 40 30 L 50 40 Z M 35 35 L 36 36",
   )
@@ -1919,7 +1946,7 @@ test "reference: normalize_path 7" {
 
 ///|
 test "reference: reduce 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.serialize_instructions(
       @paths.reduce_instructions(
         @paths.parse_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
@@ -1931,7 +1958,7 @@ test "reference: reduce 7" {
 
 ///|
 test "reference: get_length 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_length("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1").to_string(),
     "47.91702896110194",
   )
@@ -1939,7 +1966,7 @@ test "reference: get_length 7" {
 
 ///|
 test "reference: point 7 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -1952,7 +1979,7 @@ test "reference: point 7 0" {
 
 ///|
 test "reference: tangent 7 0" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -1965,7 +1992,7 @@ test "reference: tangent 7 0" {
 
 ///|
 test "reference: cut 7 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
       @paths.get_length("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1") * 0,
@@ -1976,7 +2003,7 @@ test "reference: cut 7 0" {
 
 ///|
 test "reference: point 7 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -1989,7 +2016,7 @@ test "reference: point 7 0.25" {
 
 ///|
 test "reference: tangent 7 0.25" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -2002,7 +2029,7 @@ test "reference: tangent 7 0.25" {
 
 ///|
 test "reference: cut 7 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
       @paths.get_length("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1") * 0.25,
@@ -2013,7 +2040,7 @@ test "reference: cut 7 0.25" {
 
 ///|
 test "reference: point 7 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -2026,7 +2053,7 @@ test "reference: point 7 0.5" {
 
 ///|
 test "reference: tangent 7 0.5" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -2039,7 +2066,7 @@ test "reference: tangent 7 0.5" {
 
 ///|
 test "reference: cut 7 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
       @paths.get_length("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1") * 0.5,
@@ -2050,7 +2077,7 @@ test "reference: cut 7 0.5" {
 
 ///|
 test "reference: point 7 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_point_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -2063,7 +2090,7 @@ test "reference: point 7 0.9" {
 
 ///|
 test "reference: tangent 7 0.9" {
-  assert_eq(
+  assert_matches_reference(
     point_str(
       @paths.get_tangent_at_length(
         "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
@@ -2076,7 +2103,7 @@ test "reference: tangent 7 0.9" {
 
 ///|
 test "reference: cut 7 0.9" {
-  assert_eq(
+  assert_matches_reference(
     @paths.cut_path(
       "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1",
       @paths.get_length("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1") * 0.9,
@@ -2087,7 +2114,7 @@ test "reference: cut 7 0.9" {
 
 ///|
 test "reference: bbox 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_bounding_box("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1").view_box,
     "20 20 30 20",
   )
@@ -2095,7 +2122,7 @@ test "reference: bbox 7" {
 
 ///|
 test "reference: reverse 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reverse_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
     "M 20 20 M 50 40 L 40 30 L 30 30Z M 36 36 L 35 35",
   )
@@ -2103,7 +2130,7 @@ test "reference: reverse 7" {
 
 ///|
 test "reference: scale 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.scale_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1", 2, 0.5),
     "M 20 20 M 40 25 L 60 25 L 80 30 Z M 50 27.5 L 52 28",
   )
@@ -2111,7 +2138,7 @@ test "reference: scale 7" {
 
 ///|
 test "reference: translate 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.translate_path(
       "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1", 3.3, -1.1,
     ),
@@ -2121,7 +2148,7 @@ test "reference: translate 7" {
 
 ///|
 test "reference: reset 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.reset_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
     "M 0 0 m 10 10 l 10 0 l 10 10 Z m 5 5 l 1 1",
   )
@@ -2129,7 +2156,7 @@ test "reference: reset 7" {
 
 ///|
 test "reference: center 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.center_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
     "M -15 -10 m 10 10 l 10 0 l 10 10 Z m 5 5 l 1 1",
   )
@@ -2137,7 +2164,7 @@ test "reference: center 7" {
 
 ///|
 test "reference: subpaths 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.get_subpaths("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1").join("|"),
     "M 20 20|M 30 30 l 10 0 l 10 10 Z|M 35 35 l 1 1",
   )
@@ -2145,7 +2172,7 @@ test "reference: subpaths 7" {
 
 ///|
 test "reference: debug 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.debug_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1")
     .map(d => d.d + ":" + d.color)
     .join("|"),
@@ -2155,7 +2182,7 @@ test "reference: debug 7" {
 
 ///|
 test "reference: warp 7" {
-  assert_eq(
+  assert_matches_reference(
     @paths.warp_path("M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1", p => {
       x: p.x + @math.sin(p.y / 4.0) * 5.0,
       y: p.y * 1.5,
@@ -2166,7 +2193,7 @@ test "reference: warp 7" {
 
 ///|
 test "reference: evolve 7" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(
       @paths.evolve_path(0.3, "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
     ),
@@ -2176,7 +2203,7 @@ test "reference: evolve 7" {
 
 ///|
 test "reference: evolve0 7" {
-  assert_eq(
+  assert_matches_reference(
     evolve_str(
       @paths.evolve_path(0, "M 20 20 m 10 10 l 10 0 10 10 Z m 5 5 l 1 1"),
     ),
@@ -2186,7 +2213,7 @@ test "reference: evolve0 7" {
 
 ///|
 test "reference: interpolate_path 0 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_path(
       0.25, "M 0 0 L 10 10", "M 0 0 L 5 5 L 10 0 L 20 20 Z",
     ),
@@ -2196,7 +2223,7 @@ test "reference: interpolate_path 0 0.25" {
 
 ///|
 test "reference: interpolate_path 0 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_path(
       0.5, "M 0 0 L 10 10", "M 0 0 L 5 5 L 10 0 L 20 20 Z",
     ),
@@ -2206,7 +2233,7 @@ test "reference: interpolate_path 0 0.5" {
 
 ///|
 test "reference: interpolate_path 0 0.75" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_path(
       0.75, "M 0 0 L 10 10", "M 0 0 L 5 5 L 10 0 L 20 20 Z",
     ),
@@ -2216,7 +2243,7 @@ test "reference: interpolate_path 0 0.75" {
 
 ///|
 test "reference: interpolate_path 1 0.25" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_path(
       0.25, "M 0 0 C 10 10 20 10 30 0 Z", "M 5 5 L 30 30 L 60 0 L 0 10 Z",
     ),
@@ -2226,7 +2253,7 @@ test "reference: interpolate_path 1 0.25" {
 
 ///|
 test "reference: interpolate_path 1 0.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_path(
       0.5, "M 0 0 C 10 10 20 10 30 0 Z", "M 5 5 L 30 30 L 60 0 L 0 10 Z",
     ),
@@ -2236,7 +2263,7 @@ test "reference: interpolate_path 1 0.5" {
 
 ///|
 test "reference: interpolate_path 1 0.75" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_path(
       0.75, "M 0 0 C 10 10 20 10 30 0 Z", "M 5 5 L 30 30 L 60 0 L 0 10 Z",
     ),
@@ -2246,7 +2273,7 @@ test "reference: interpolate_path 1 0.75" {
 
 ///|
 test "reference: interpolate_path 2 0.25" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_path(
@@ -2261,7 +2288,7 @@ test "reference: interpolate_path 2 0.25" {
 
 ///|
 test "reference: interpolate_path 2 0.5" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_path(
@@ -2276,7 +2303,7 @@ test "reference: interpolate_path 2 0.5" {
 
 ///|
 test "reference: interpolate_path 2 0.75" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_path(
@@ -2291,7 +2318,7 @@ test "reference: interpolate_path 2 0.75" {
 
 ///|
 test "reference: interpolate_path 3 0.25" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_path(
@@ -2305,7 +2332,7 @@ test "reference: interpolate_path 3 0.25" {
 
 ///|
 test "reference: interpolate_path 3 0.5" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_path(
@@ -2319,7 +2346,7 @@ test "reference: interpolate_path 3 0.5" {
 
 ///|
 test "reference: interpolate_path 3 0.75" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_path(
@@ -2333,7 +2360,7 @@ test "reference: interpolate_path 3 0.75" {
 
 ///|
 test "reference: interpolate_paths -5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(-5, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2343,7 +2370,7 @@ test "reference: interpolate_paths -5" {
 
 ///|
 test "reference: interpolate_paths clamp -5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       -5,
       [0, 10, 20],
@@ -2359,7 +2386,7 @@ test "reference: interpolate_paths clamp -5" {
 
 ///|
 test "reference: interpolate_paths wrap -5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       -5,
       [0, 10, 20],
@@ -2376,7 +2403,7 @@ test "reference: interpolate_paths wrap -5" {
 
 ///|
 test "reference: interpolate_paths easing -5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       -5,
       [0, 10, 20],
@@ -2391,7 +2418,7 @@ test "reference: interpolate_paths easing -5" {
 
 ///|
 test "reference: interpolate_paths 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(0, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2401,7 +2428,7 @@ test "reference: interpolate_paths 0" {
 
 ///|
 test "reference: interpolate_paths clamp 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       0,
       [0, 10, 20],
@@ -2417,7 +2444,7 @@ test "reference: interpolate_paths clamp 0" {
 
 ///|
 test "reference: interpolate_paths wrap 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       0,
       [0, 10, 20],
@@ -2434,7 +2461,7 @@ test "reference: interpolate_paths wrap 0" {
 
 ///|
 test "reference: interpolate_paths easing 0" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       0,
       [0, 10, 20],
@@ -2449,7 +2476,7 @@ test "reference: interpolate_paths easing 0" {
 
 ///|
 test "reference: interpolate_paths 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(3, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2459,7 +2486,7 @@ test "reference: interpolate_paths 3" {
 
 ///|
 test "reference: interpolate_paths clamp 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       3,
       [0, 10, 20],
@@ -2475,7 +2502,7 @@ test "reference: interpolate_paths clamp 3" {
 
 ///|
 test "reference: interpolate_paths wrap 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       3,
       [0, 10, 20],
@@ -2492,7 +2519,7 @@ test "reference: interpolate_paths wrap 3" {
 
 ///|
 test "reference: interpolate_paths easing 3" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       3,
       [0, 10, 20],
@@ -2507,7 +2534,7 @@ test "reference: interpolate_paths easing 3" {
 
 ///|
 test "reference: interpolate_paths 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(5, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2517,7 +2544,7 @@ test "reference: interpolate_paths 5" {
 
 ///|
 test "reference: interpolate_paths clamp 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       5,
       [0, 10, 20],
@@ -2533,7 +2560,7 @@ test "reference: interpolate_paths clamp 5" {
 
 ///|
 test "reference: interpolate_paths wrap 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       5,
       [0, 10, 20],
@@ -2550,7 +2577,7 @@ test "reference: interpolate_paths wrap 5" {
 
 ///|
 test "reference: interpolate_paths easing 5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       5,
       [0, 10, 20],
@@ -2565,7 +2592,7 @@ test "reference: interpolate_paths easing 5" {
 
 ///|
 test "reference: interpolate_paths 10" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(10, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2575,7 +2602,7 @@ test "reference: interpolate_paths 10" {
 
 ///|
 test "reference: interpolate_paths clamp 10" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       10,
       [0, 10, 20],
@@ -2591,7 +2618,7 @@ test "reference: interpolate_paths clamp 10" {
 
 ///|
 test "reference: interpolate_paths wrap 10" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       10,
       [0, 10, 20],
@@ -2608,7 +2635,7 @@ test "reference: interpolate_paths wrap 10" {
 
 ///|
 test "reference: interpolate_paths easing 10" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       10,
       [0, 10, 20],
@@ -2623,7 +2650,7 @@ test "reference: interpolate_paths easing 10" {
 
 ///|
 test "reference: interpolate_paths 12.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(12.5, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2633,7 +2660,7 @@ test "reference: interpolate_paths 12.5" {
 
 ///|
 test "reference: interpolate_paths clamp 12.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       12.5,
       [0, 10, 20],
@@ -2649,7 +2676,7 @@ test "reference: interpolate_paths clamp 12.5" {
 
 ///|
 test "reference: interpolate_paths wrap 12.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       12.5,
       [0, 10, 20],
@@ -2666,7 +2693,7 @@ test "reference: interpolate_paths wrap 12.5" {
 
 ///|
 test "reference: interpolate_paths easing 12.5" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       12.5,
       [0, 10, 20],
@@ -2681,7 +2708,7 @@ test "reference: interpolate_paths easing 12.5" {
 
 ///|
 test "reference: interpolate_paths 17" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(17, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2691,7 +2718,7 @@ test "reference: interpolate_paths 17" {
 
 ///|
 test "reference: interpolate_paths clamp 17" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       17,
       [0, 10, 20],
@@ -2707,7 +2734,7 @@ test "reference: interpolate_paths clamp 17" {
 
 ///|
 test "reference: interpolate_paths wrap 17" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       17,
       [0, 10, 20],
@@ -2724,7 +2751,7 @@ test "reference: interpolate_paths wrap 17" {
 
 ///|
 test "reference: interpolate_paths easing 17" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       17,
       [0, 10, 20],
@@ -2739,7 +2766,7 @@ test "reference: interpolate_paths easing 17" {
 
 ///|
 test "reference: interpolate_paths 20" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(20, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2749,7 +2776,7 @@ test "reference: interpolate_paths 20" {
 
 ///|
 test "reference: interpolate_paths clamp 20" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       20,
       [0, 10, 20],
@@ -2765,7 +2792,7 @@ test "reference: interpolate_paths clamp 20" {
 
 ///|
 test "reference: interpolate_paths wrap 20" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       20,
       [0, 10, 20],
@@ -2782,7 +2809,7 @@ test "reference: interpolate_paths wrap 20" {
 
 ///|
 test "reference: interpolate_paths easing 20" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       20,
       [0, 10, 20],
@@ -2797,7 +2824,7 @@ test "reference: interpolate_paths easing 20" {
 
 ///|
 test "reference: interpolate_paths 26" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(26, [0, 10, 20], [
       "M 0 0 L 100 0 L 100 100 Z", "M 0 0 C 50 50 100 50 100 100 L 0 100 Z", "M 10 10 L 20 10 L 30 30 L 10 30 Z",
     ]),
@@ -2807,7 +2834,7 @@ test "reference: interpolate_paths 26" {
 
 ///|
 test "reference: interpolate_paths clamp 26" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       26,
       [0, 10, 20],
@@ -2823,7 +2850,7 @@ test "reference: interpolate_paths clamp 26" {
 
 ///|
 test "reference: interpolate_paths wrap 26" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       26,
       [0, 10, 20],
@@ -2840,7 +2867,7 @@ test "reference: interpolate_paths wrap 26" {
 
 ///|
 test "reference: interpolate_paths easing 26" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(
       26,
       [0, 10, 20],
@@ -2855,7 +2882,7 @@ test "reference: interpolate_paths easing 26" {
 
 ///|
 test "reference: interpolate_paths artifacts" {
-  assert_eq(
+  assert_matches_reference(
     @paths.interpolate_paths(1, [0, 3], [
       "M 0.1 0.2 L 0.3 0.4", "M 0.2 0.4 L 0.6 0.8",
     ]),
@@ -2865,7 +2892,7 @@ test "reference: interpolate_paths artifacts" {
 
 ///|
 test "reference: interpolate_paths structure" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_paths(0.5, [0, 1], [
@@ -2879,7 +2906,7 @@ test "reference: interpolate_paths structure" {
 
 ///|
 test "reference: interpolate_paths bad range" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(@paths.interpolate_paths(0.5, [0, 0], ["M 0 0", "M 1 1"]))
     }),
@@ -2889,7 +2916,7 @@ test "reference: interpolate_paths bad range" {
 
 ///|
 test "reference: interpolate_paths posterize" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.interpolate_paths(0.5, [0, 1], ["M 0 0", "M 1 1"], posterize=0),
@@ -2901,7 +2928,7 @@ test "reference: interpolate_paths posterize" {
 
 ///|
 test "reference: parse error z" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(@paths.serialize_instructions(@paths.parse_path("M 0 0 Z 5")))
     }),
@@ -2911,7 +2938,7 @@ test "reference: parse error z" {
 
 ///|
 test "reference: parse error empty" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(@paths.serialize_instructions(@paths.parse_path("")))
     }),
@@ -2921,7 +2948,7 @@ test "reference: parse error empty" {
 
 ///|
 test "reference: parse error none" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(@paths.serialize_instructions(@paths.parse_path("hello world")))
     }),
@@ -2931,7 +2958,7 @@ test "reference: parse error none" {
 
 ///|
 test "reference: parse error mult" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(@paths.serialize_instructions(@paths.parse_path("M 0 0 L 1 2 3")))
     }),
@@ -2941,7 +2968,7 @@ test "reference: parse error mult" {
 
 ///|
 test "reference: parse error arc mult" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => {
       ignore(
         @paths.serialize_instructions(@paths.parse_path("M 0 0 A 1 1 0 0 1 2")),
@@ -2953,12 +2980,15 @@ test "reference: parse error arc mult" {
 
 ///|
 test "reference: extend viewbox commas" {
-  assert_eq(@paths.extend_view_box(" 0, 0 ,10\t20 ", 1.5), "-2.5 -5 15 30")
+  assert_matches_reference(
+    @paths.extend_view_box(" 0, 0 ,10\t20 ", 1.5),
+    "-2.5 -5 15 30",
+  )
 }
 
 ///|
 test "reference: extend viewbox nan" {
-  assert_eq(
+  assert_matches_reference(
     error_message(() => ignore(@paths.extend_view_box("0 0 a 20", 1.5))),
     "currentViewBox must be 4 valid numbers, but got \"0 0 a 20\"",
   )
@@ -2966,7 +2996,7 @@ test "reference: extend viewbox nan" {
 
 ///|
 test "reference: instruction index" {
-  assert_eq(
+  assert_matches_reference(
     index_str(
       @paths.get_instruction_index_at_length(
         "m 10 10 c 10 0 20 10 20 20 s 10 20 20 20 q 10 -10 20 0 t 20 0 a 15 10 30 1 0 20 20 h 10 v -10 l -5 -5 H 0 V 0 z M 50 50 Q 60 40 70 50 T 90 50 S 100 70 110 50 C 120 30 130 70 140 50 A 10 20 45 0 1 160 60 L 170 70 Z",
