@@ -7,10 +7,6 @@ extern "js" fn js_request_animation_frame(cb : (Double) -> Unit) -> Unit =
   #|(cb) => requestAnimationFrame(cb)
 
 ///|
-extern "js" fn js_on(el : DomNode, event : String, cb : () -> Unit) -> Unit =
-  #|(el, ev, cb) => el.addEventListener(ev, () => cb())
-
-///|
 extern "js" fn js_observe_resize(el : DomNode, cb : () -> Unit) -> () -> Unit =
   #|(el, cb) => {
   #|  if (typeof ResizeObserver === 'function') {
@@ -164,8 +160,8 @@ fn Player::build_controls(self : Player, container : DomNode) -> Unit {
   controls.render(self.controls_view())
   let button = HostNode::child_at(bar, 0)
   let seek = HostNode::child_at(bar, 1)
-  js_on(button, "click", () => self.toggle())
-  js_on(seek, "input", () => {
+  button.on("click", () => self.toggle())
+  seek.on("input", () => {
     let frame = @core.js_number_of_string(js_input_value(seek))
     self.seek_to(@core.to_int32(frame))
   })

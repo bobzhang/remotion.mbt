@@ -33,6 +33,8 @@ pub fn query_selector(String) -> DomNode
 
 pub fn render_to_string(Node) -> String
 
+pub fn render_to_svg(Node, width~ : Int32, height~ : Int32) -> String
+
 pub fn sequence(Ctx, from? : Double, duration_in_frames? : Double, playback_rate? : Double, trim_before? : Double, loop_? : Bool, freeze? : Double, width? : Int32, height? : Int32, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Node raise
 
 pub fn series(Ctx, Array[SeriesItem]) -> Node raise
@@ -51,6 +53,7 @@ pub struct Composition {
 pub fn Composition::new(id~ : String, width~ : Int32, height~ : Int32, fps~ : Double, duration_in_frames~ : Int32, (Ctx) -> Node raise?) -> Self raise @core.RemotionError
 pub fn Composition::render_frame(Self, Int32) -> Node raise
 pub fn Composition::render_still(Self, Int32) -> String raise
+pub fn Composition::render_still_svg(Self, Int32) -> String raise
 
 pub struct Ctx {
   pos : @core.TimelinePosition
@@ -71,6 +74,7 @@ pub fn Ctx::with_exiting(Self, Double) -> Self
 
 #external
 pub type DomNode
+pub fn DomNode::on(Self, String, () -> Unit) -> Unit
 pub impl HostNode for DomNode
 
 pub struct DomRenderer[N] {

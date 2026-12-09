@@ -486,3 +486,47 @@ test "readme: cube between two scenes" {
   assert_true(render_at(129, video).contains("outro"))
   assert_false(render_at(130, video).contains("outro"))
 }
+
+///|
+test "3D presentations hide a scene exactly while it faces away" {
+  let hidden = (
+    presentation : @transitions.TransitionPresentation,
+    side : @transitions.PresentationDirection,
+    progress : Double,
+  ) => present(presentation, side, progress).contains("; visibility: hidden")
+  // flip: each scene shows only while turned less than 90°.
+  let directions : Array[@transitions.SlideDirection] = [
+    FromLeft,
+    FromRight,
+    FromTop,
+    FromBottom,
+  ]
+  for direction in directions {
+    let flip = @transitions.flip(direction~)
+    assert_true(hidden(flip, Entering, 0.4))
+    assert_false(hidden(flip, Entering, 0.6))
+    assert_false(hidden(flip, Exiting, 0.4))
+    assert_true(hidden(flip, Exiting, 0.6))
+  }
+  // cube: the faces turn about an edge that moves across the screen, so
+  // the entering face turns towards a 1000px-away viewer at about 26.7% of a
+  // horizontal transition (1920px wide) and 20.0% of a vertical one (1080px).
+  let cases : Array[(@transitions.SlideDirection, Double, Double)] = [
+    (FromLeft, 0.26, 0.28),
+    (FromRight, 0.26, 0.28),
+    (FromTop, 0.19, 0.21),
+    (FromBottom, 0.19, 0.21),
+  ]
+  for c in cases {
+    let (direction, before, after) = c
+    let cube = @transitions.cube(direction~)
+    assert_true(hidden(cube, Entering, 0.0))
+    assert_true(hidden(cube, Entering, before))
+    assert_false(hidden(cube, Entering, after))
+    assert_false(hidden(cube, Entering, 1.0))
+    // The exiting face mirrors it.
+    assert_false(hidden(cube, Exiting, 0.0))
+    assert_false(hidden(cube, Exiting, 1.0 - after))
+    assert_true(hidden(cube, Exiting, 1.0 - before))
+  }
+}

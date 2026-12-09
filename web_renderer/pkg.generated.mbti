@@ -1,0 +1,39 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/web_renderer"
+
+import {
+  "bobzhang/remotion/ui",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn avc_codec_string(width~ : Int32, height~ : Int32, fps~ : Double) -> String raise RenderError
+
+pub fn default_video_bitrate(width~ : Int32, height~ : Int32, fps~ : Double) -> Int32
+
+pub fn download(Bytes, filename~ : String, mime~ : String) -> Unit
+
+pub fn object_url(Bytes, mime~ : String) -> String
+
+pub async fn render_media_on_web(@ui.Composition, frame_range? : (Int32, Int32), scale? : Double, video_bitrate? : Int32, keyframe_interval_in_seconds? : Double, on_progress? : (RenderProgress) -> Unit) -> Bytes
+
+pub async fn render_still_on_web(@ui.Composition, frame~ : Int32, scale? : Double) -> Bytes
+
+// Errors
+pub suberror RenderError {
+  RenderError(String)
+}
+pub impl Show for RenderError
+
+// Types and methods
+#derive(@debug.Debug)
+pub(all) struct RenderProgress {
+  rendered_frames : Int32
+  encoded_frames : Int32
+  total_frames : Int32
+  progress : Double
+}
+
+// Type aliases
+
+// Traits

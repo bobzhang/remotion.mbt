@@ -71,3 +71,16 @@ pub fn Composition::render_still(
 ) -> String raise {
   render_to_string(self.render_frame(frame))
 }
+
+///|
+/// Renders one frame as a standalone SVG image (see `render_to_svg`).
+pub fn Composition::render_still_svg(
+  self : Composition,
+  frame : Int32,
+) -> String raise {
+  render_to_svg(
+    self.render_frame(frame),
+    width=self.config.width,
+    height=self.config.height,
+  )
+}

@@ -1,0 +1,21 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "bobzhang/remotion/mp4"
+
+// Values
+pub fn mux_h264(avc_config~ : Bytes, width~ : Int32, height~ : Int32, fps~ : Double, Array[Sample]) -> Bytes raise Mp4Error
+
+// Errors
+pub suberror Mp4Error {
+  Mp4Error(String)
+}
+pub impl Show for Mp4Error
+
+// Types and methods
+pub(all) struct Sample {
+  data : Bytes
+  is_key : Bool
+}
+
+// Type aliases
+
+// Traits

@@ -141,7 +141,10 @@ fn synth_scene(ctx : @ui.Ctx) -> @ui.Node raise {
         ("left", "-150%"),
         ("width", "400%"),
         ("top", "0"),
-        ("height", "260%"),
+        // Short enough to stay in front of the camera (500 * sin 74° < 520):
+        // browsers drop 3D layers that reach behind it when drawing the
+        // frame as an image for video export.
+        ("height", "500px"),
         ("transform-origin", "50% 0%"),
         ("transform", floor_transform),
         (

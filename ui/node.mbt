@@ -117,17 +117,37 @@ let void_elements : Array[String] = [
 ]
 
 ///|
-fn write_node(sb : StringBuilder, node : Node) -> Unit {
+/// How elements are written: as HTML, or as XML, where every element needs
+/// its namespace.
+priv enum Syntax {
+  Html
+  /// `scope` is the default namespace declared by the parent, and `ns` the
+  /// namespace the parent's children belong to.
+  Xml(scope~ : String, ns~ : String)
+}
+
+///|
+fn write_node(sb : StringBuilder, node : Node, syntax : Syntax) -> Unit {
   match node {
     Empty => ()
     Text(s) => sb.write_string(escape_html(s, false))
     Fragment(children) =>
       for c in children {
-        write_node(sb, c)
+        write_node(sb, c, syntax)
       }
     Element(e) => {
       sb.write_char('<')
       sb.write_string(e.tag)
+      let child_syntax = match syntax {
+        Html => Html
+        Xml(scope~, ns~) => {
+          let ns = if e.tag == "svg" { SVG_NS } else { ns }
+          if ns != scope && !e.attrs.iter().any(a => a.0 == "xmlns") {
+            sb.write_string(" xmlns=\"\{ns}\"")
+          }
+          Xml(scope=ns, ns=if e.tag == "foreignObject" { XHTML_NS } else { ns })
+        }
+      }
       for a in e.attrs {
         sb.write_string(" \{a.0}=\"\{escape_html(a.1, true)}\"")
       }
@@ -136,13 +156,14 @@ fn write_node(sb : StringBuilder, node : Node) -> Unit {
           " style=\"\{escape_html(style_to_string(e.style), true)}\"",
         )
       }
-      if void_elements.contains(e.tag) && e.children.length() == 0 {
+      if e.children.length() == 0 &&
+        (syntax is Xml(_) || void_elements.contains(e.tag)) {
         sb.write_string("/>")
         return
       }
       sb.write_char('>')
       for c in e.children {
-        write_node(sb, c)
+        write_node(sb, c, child_syntax)
       }
       sb.write_string("</\{e.tag}>")
     }
@@ -153,6 +174,23 @@ fn write_node(sb : StringBuilder, node : Node) -> Unit {
 /// Renders a node tree to an HTML string (server-side rendering).
 pub fn render_to_string(node : Node) -> String {
   let sb = StringBuilder()
-  write_node(sb, node)
+  write_node(sb, node, Html)
+  sb.to_string()
+}
+
+///|
+/// Renders a node tree as a standalone SVG image of `width`×`height`,
+/// with the HTML inside a `<foreignObject>`. Browsers can draw this image
+/// onto a canvas, which is how frames are turned into video.
+pub fn render_to_svg(node : Node, width~ : Int32, height~ : Int32) -> String {
+  let sb = StringBuilder()
+  sb.write_string(
+    "<svg xmlns=\"\{SVG_NS}\" width=\"\{width}\" height=\"\{height}\" viewBox=\"0 0 \{width} \{height}\">",
+  )
+  sb.write_string(
+    "<foreignObject x=\"0\" y=\"0\" width=\"\{width}\" height=\"\{height}\">",
+  )
+  write_node(sb, node, Xml(scope=SVG_NS, ns=XHTML_NS))
+  sb.write_string("</foreignObject></svg>")
   sb.to_string()
 }

@@ -4,4 +4,5 @@ import {
   "bobzhang/remotion/paths",
   "bobzhang/remotion/shapes",
   "moonbitlang/core/double",
+  "moonbitlang/core/math",
 }

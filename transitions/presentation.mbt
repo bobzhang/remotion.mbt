@@ -75,6 +75,42 @@ fn two_fills(
 }
 
 ///|
+/// Whether a scene that fills the composition faces away from the viewer
+/// after `translate` (percent of its size) then a rotation of `rotation`
+/// degrees about `origin` (a fraction of its size along the same axis),
+/// seen from `perspective` pixels in front of the composition's center.
+///
+/// Such a scene is hidden by `backface-visibility: hidden` on screen, but
+/// browsers ignore that property when drawing a frame as an image (as video
+/// export does), so the 3D presentations also hide it explicitly.
+fn faces_away(
+  p : PresentationContext,
+  vertical~ : Bool,
+  origin~ : Double,
+  translate~ : Double,
+  rotation~ : Double,
+  perspective~ : Double,
+) -> Bool {
+  let size = (if vertical { p.height } else { p.width }).to_double()
+  // From the rotation axis to the point straight in front of the viewer.
+  let to_viewer = size / 2.0 - (origin + translate / 100.0) * size
+  let angle = rotation * 3.141592653589793 / 180.0
+  // The rotated normal: rotateY turns +z towards +x, rotateX towards -y.
+  let sideways = if vertical { -@math.sin(angle) } else { @math.sin(angle) }
+  to_viewer * sideways + perspective * @math.cos(angle) < 0.0
+}
+
+///|
+/// The style that hides a scene facing away (see `faces_away`).
+fn backface(hidden : Bool) -> Array[(String, String)] {
+  if hidden {
+    [("visibility", "hidden")]
+  } else {
+    []
+  }
+}
+
+///|
 /// `none()`: no visual effect; animate the scenes yourself with
 /// `transition_progress`.
 pub fn none(
@@ -294,7 +330,19 @@ pub fn flip(
           ("backface-visibility", "hidden"),
           ("-webkit-backface-visibility", "hidden"),
         ],
-        pick(p.direction, inner_enter_style, inner_exit_style),
+        [
+          ..pick(p.direction, inner_enter_style, inner_exit_style),
+          ..backface(
+            faces_away(
+              p,
+              vertical=rotate == "rotateX",
+              origin=0.5,
+              translate=0,
+              rotation~,
+              perspective~,
+            ),
+          ),
+        ],
       ),
       children,
     )

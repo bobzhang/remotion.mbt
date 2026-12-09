@@ -1,9 +1,8 @@
 // Tests the reconciler against an in-memory host tree, on every backend.
 
 ///|
-/// A node of the in-memory host. `id` tells whether a node was reused.
+/// A node of the in-memory host.
 struct Fake {
-  id : Int32
   tag : String // "#text", "#placeholder" or an element tag
   ns : String
   mut text : String
@@ -12,12 +11,8 @@ struct Fake {
 }
 
 ///|
-let fake_ids : Ref[Int32] = Ref(0)
-
-///|
 fn Fake::make(tag : String, ns~ : String = "", text~ : String = "") -> Fake {
-  fake_ids.val += 1
-  { id: fake_ids.val, tag, ns, text, attrs: Map([]), children: [], }
+  { tag, ns, text, attrs: Map([]), children: [], }
 }
 
 ///|
@@ -188,4 +183,27 @@ test "replaces nodes whose kind changes and drops extra children" {
   renderer.render(@ui.fragment([@ui.h("a"), @ui.h("b"), @ui.text("c")]))
   renderer.render(@ui.fragment([@ui.text("x"), @ui.h("b")]))
   inspect(root.dump(), content="root{\"x\",b{}}")
+}
+
+///|
+test "render_to_svg declares namespaces for XML" {
+  let node = @ui.h("div", style=[("color", "red")], children=[
+    @ui.h("svg", attrs=[("viewBox", "0 0 10 10")], children=[
+      @ui.h("circle", attrs=[("r", "5")]),
+      @ui.h("foreignObject", children=[@ui.h("p", children=[@ui.text("a<b")])]),
+    ]),
+    @ui.h("br"),
+    @ui.h("span"),
+  ])
+  inspect(
+    @ui.render_to_svg(node, width=10, height=20),
+    content=(
+      #|<svg xmlns="http://www.w3.org/2000/svg" width="10" height="20" viewBox="0 0 10 20"><foreignObject x="0" y="0" width="10" height="20"><div xmlns="http://www.w3.org/1999/xhtml" style="color: red"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle r="5"/><foreignObject><p xmlns="http://www.w3.org/1999/xhtml">a&lt;b</p></foreignObject></svg><br/><span/></div></foreignObject></svg>
+    ),
+  )
+  // HTML output is unchanged: no namespaces, explicit end tags.
+  inspect(
+    @ui.render_to_string(@ui.h("div", children=[@ui.h("svg"), @ui.h("br")])),
+    content="<div><svg></svg><br/></div>",
+  )
 }

@@ -64,8 +64,8 @@ fn label(
 fn rings(ctx : @ui.Ctx) -> @ui.Node raise {
   let ease = @core.Easing::bezier(0.65, 0, 0.35, 1)
   let stats : Array[(String, Double, String, Double)] = [
-    ("tests passing", 725, "", 1.0),
-    ("packages", 6, "", 0.75),
+    ("tests passing", 761, "", 1.0),
+    ("packages", 9, "", 0.75),
     ("bit-identical", 100, "%", 1.0),
   ]
   let items = []
@@ -121,12 +121,12 @@ fn rings(ctx : @ui.Ctx) -> @ui.Node raise {
 ///|
 fn bars(ctx : @ui.Ctx) -> @ui.Node raise {
   let data : Array[(String, Double)] = [
-    ("paths", 7128),
-    ("core", 5491),
-    ("shapes", 3283),
-    ("anim", 1782),
-    ("ui", 1390),
-    ("noise", 397),
+    ("paths", 7718),
+    ("core", 6072),
+    ("shapes", 3490),
+    ("anim", 1889),
+    ("ui", 1857),
+    ("transitions", 1667),
   ]
   let items = [
     label("lines of MoonBit", 330, 70, 30, color="white", weight=700),
@@ -137,7 +137,7 @@ fn bars(ctx : @ui.Ctx) -> @ui.Node raise {
       delay=26.0 + i.to_double() * 5.0,
       config=@core.SpringConfig::new(damping=11),
     )
-    let h = 400.0 * value / 7128.0 * s.max(0.0)
+    let h = 400.0 * value / 7718.0 * s.max(0.0)
     let x = 50.0 + i.to_double() * 96.0
     let hue = 200.0 + i.to_double() * 25.0
     items.push(

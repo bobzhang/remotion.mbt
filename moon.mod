@@ -1,6 +1,6 @@
 name = "bobzhang/remotion"
 
-version = "0.3.0"
+version = "0.4.0"
 
 readme = "README.mbt.md"
 

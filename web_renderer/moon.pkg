@@ -1,0 +1,7 @@
+import {
+  "bobzhang/remotion/ui",
+  "bobzhang/remotion/mp4",
+  "moonbitlang/core/async/js_async",
+}
+
+supported_targets = "js"

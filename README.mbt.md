@@ -2,8 +2,9 @@
 
 A MoonBit port of [Remotion](https://github.com/remotion-dev/remotion), the
 framework for making videos programmatically. The JavaScript backend is the
-primary target: compositions render to HTML strings anywhere, and play in the
-browser through a DOM renderer and a `Player`.
+primary target: compositions render to HTML strings anywhere, play in the
+browser through a DOM renderer and a `Player`, and export to MP4 in the
+browser.
 
 Ported from Remotion `4.0.549`. Remotion's React layer is replaced by a small
 React-free component model (`ui`), so the same frame math drives plain
@@ -14,12 +15,14 @@ MoonBit functions instead of hooks.
 | Package | Ports | Highlights |
 | --- | --- | --- |
 | `bobzhang/remotion/core` | `remotion` (core) | `interpolate` (numbers, CSS transforms, font weights, booleans, tuples), `Easing`, `bezier`, `spring`, `measure_spring`, `interpolate_colors`, `random`, validators, and the frame math of `<Sequence>`, `<Series>`, `<Loop>` and `<Freeze>` |
-| `bobzhang/remotion/ui` | React components and `@remotion/player` | `Composition`, `Ctx` (`current_frame()`, `video_config()`), `sequence`, `series`, `loop_`, `freeze`, `absolute_fill`, `img`; `render_to_string`; `DomRenderer` (generic over `HostNode`); on JS, the DOM host and `Player` |
+| `bobzhang/remotion/ui` | React components and `@remotion/player` | `Composition`, `Ctx` (`current_frame()`, `video_config()`), `sequence`, `series`, `loop_`, `freeze`, `absolute_fill`, `img`; `render_to_string`, `render_to_svg`; `DomRenderer` (generic over `HostNode`); on JS, the DOM host and `Player` |
 | `bobzhang/remotion/paths` | `@remotion/paths` | `parse_path`, `get_length`, `get_point_at_length`, `get_tangent_at_length`, `evolve_path`, `interpolate_path`, `reverse_path`, `cut_path`, `warp_path`, `get_bounding_box`, … |
 | `bobzhang/remotion/shapes` | `@remotion/shapes` (`make*`) | `make_circle`, `make_rect`, `make_star`, `make_polygon`, `make_pie`, `make_heart`, `make_arrow`, … |
 | `bobzhang/remotion/noise` | `@remotion/noise` + `simplex-noise` | `noise_2d`, `noise_3d`, `noise_4d` |
 | `bobzhang/remotion/animation_utils` | `@remotion/animation-utils` | `make_transform` and transform helpers, `interpolate_styles` |
 | `bobzhang/remotion/transitions` | `@remotion/transitions` | `transition_series` (scenes, transitions, overlays), `linear_timing`, `spring_timing`, `transition_progress`; presentations `fade`, `slide`, `wipe`, `flip`, `cube`, `iris`, `clock_wipe`, `push_cut`, `none` |
+| `bobzhang/remotion/web_renderer` | `@remotion/web-renderer` (reimplemented, JS only) | `render_media_on_web` (H.264 MP4 via WebCodecs), `render_still_on_web` (PNG), `download`, `object_url` |
+| `bobzhang/remotion/mp4` | (new) | `mux_h264`: a small MP4 muxer, used by `web_renderer` |
 
 ## Animating values
 
@@ -96,6 +99,47 @@ lasts 60 + 90 - 20 = 130 frames. Inside a scene,
 entering and exiting transitions. Write your own presentation with
 `TransitionPresentation::new`.
 
+## Exporting video
+
+`@web_renderer.render_media_on_web` renders a composition to an H.264 MP4
+inside the browser tab: nothing is uploaded and no server is involved. It
+is an `async` function (MoonBit's async runtime runs on JavaScript
+promises), so call it from async code, or from an event handler through
+`@js_async.Promise::from_async`:
+
+```moonbit nocheck
+async fn export(composition : @ui.Composition) -> Unit {
+  let video = @web_renderer.render_media_on_web(composition, on_progress=p => {
+    println("frame \{p.rendered_frames} of \{p.total_frames}")
+  })
+  @web_renderer.download(video, filename="video.mp4", mime="video/mp4")
+}
+
+fn on_click(composition : @ui.Composition) -> Unit {
+  @js_async.Promise::from_async(() => export(composition)) |> ignore
+}
+```
+
+Options: `frame_range`, `scale`, `video_bitrate` and
+`keyframe_interval_in_seconds`. `render_still_on_web` returns one frame as a
+PNG.
+
+Each frame is serialized to an SVG image (`@ui.render_to_svg`, with the
+HTML inside a `<foreignObject>`), drawn onto a canvas, encoded with
+WebCodecs, and muxed by the `mp4` package. On an M-series Mac the showcase's
+820 frames at 1080p take about 8 seconds. Because frames are drawn as
+images:
+
+- it needs a browser that can encode H.264 with WebCodecs (tested in
+  Chromium);
+- only installed fonts and `data:` images are available: images and web
+  fonts loaded from URLs are missing, and so are `<video>`, `<canvas>` and
+  iframes;
+- `backface-visibility` is ignored, and a 3D-transformed layer that reaches
+  behind the camera is dropped. The `flip` and `cube` transitions hide
+  turned-away scenes explicitly, so they export correctly;
+- there is no audio.
+
 ## Demos
 
 Live: **https://bobzhang.github.io/remotion.mbt/** (built from `main` by
@@ -104,7 +148,7 @@ locally into `_site/`).
 
 - `examples/hello`: a small three-scene video (spring title, noise-driven dots
   in a `loop_`, staggered bar springs).
-- `examples/showcase`: a 29-second, six-scene video that uses every package:
+- `examples/showcase`: a 27-second, six-scene video that uses every package:
   - an emblem that draws itself (`evolve_path`, `get_point_at_length`);
   - shapes from `@remotion/shapes` morphing with `interpolate_path`;
   - a 420-particle simplex-noise flow field;
@@ -114,7 +158,8 @@ locally into `_site/`).
   - a warp-speed outro;
 
   and the scenes are joined with `iris`, `clock_wipe`, `cube`, `wipe` and
-  `flip` transitions.
+  `flip` transitions. Its "Export MP4" button renders the whole video in
+  the page.
 
 ```bash
 moon build --target js
@@ -140,7 +185,8 @@ itself is plain MoonBit, generic over a `HostNode` trait that the DOM
 implements, so you can render into other trees too.
 
 Not ported: the React reconciler itself, Studio, the renderer/Lambda
-pipeline (Chrome + FFmpeg), media tags (`<Video>`, `<Audio>`), fonts, and
+pipeline (Chrome + FFmpeg; `web_renderer` covers rendering in the
+browser, video only), media tags (`<Video>`, `<Audio>`), fonts, and
 the transitions that need the experimental HTML-in-canvas API (WebGL shaders
 such as `crosswarp`, `dissolve`, `ripple`, `film_burn`, `zoom_in_out`,
 `swap`, `book_flip`, `blur_slide`) as well as transition motion blur.
@@ -153,4 +199,6 @@ individuals, small companies and non-profits; a company license is required
 otherwise — see the file). `paths`, `shapes` and `animation_utils` are ports of
 MIT-licensed packages, and `noise/simplex.mbt` ports the MIT `simplex-noise`;
 each directory carries its license. The `cube` transition is MIT as well
-(see `transitions/LICENSE.cube.md`).
+(see `transitions/LICENSE.cube.md`). `mp4` and `web_renderer` are new code
+rather than ports, and like the rest of the repository are covered by
+[LICENSE.md](LICENSE.md).

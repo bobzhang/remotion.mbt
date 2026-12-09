@@ -59,6 +59,16 @@ pub fn cube(
         ),
         ("backface-visibility", "hidden"),
         ("-webkit-backface-visibility", "hidden"),
+        ..backface(
+          faces_away(
+            p,
+            vertical~,
+            origin=if origin is ("right" | "bottom") { 1 } else { 0 },
+            translate~,
+            rotation~,
+            perspective~,
+          ),
+        ),
       ],
       children,
     )

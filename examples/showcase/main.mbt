@@ -118,10 +118,11 @@ fn main {
   ) catch {
     e => abort("invalid composition: \{e}")
   }
-  let _ = @ui.Player::mount(
+  let player = @ui.Player::mount(
     @ui.query_selector("#root"),
     composition,
     autoplay=true,
     loop_=true,
   )
+  setup_export(composition, player)
 }

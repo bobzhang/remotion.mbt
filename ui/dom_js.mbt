@@ -110,6 +110,20 @@ pub impl HostNode for DomNode with fn child_count(self) {
 }
 
 ///|
+extern "js" fn js_on(el : DomNode, event : String, cb : () -> Unit) -> Unit =
+  #|(el, ev, cb) => el.addEventListener(ev, () => cb())
+
+///|
+/// Calls `handler` on every `event` (e.g. `"click"`) on this node.
+pub fn DomNode::on(
+  self : DomNode,
+  event : String,
+  handler : () -> Unit,
+) -> Unit {
+  js_on(self, event, handler)
+}
+
+///|
 /// `document.querySelector(selector)`; throws in JS if nothing matches.
 pub fn query_selector(selector : String) -> DomNode {
   js_query_selector(selector)
