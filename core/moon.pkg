@@ -2,13 +2,18 @@ import {
   "moonbitlang/core/math",
   "moonbitlang/core/double",
   "moonbitlang/core/string",
-  "moonbitlang/core/random",
   "moonbitlang/core/cmp",
+  "moonbitlang/core/bigint",
 }
 
 options(
   targets: {
     "js_number_js.mbt": [ "js" ],
     "js_number_nonjs.mbt": [ "not", "js" ],
+    "js_number_crosscheck_test.mbt": [ "js" ],
   },
 )
+
+import {
+  "moonbitlang/core/math",
+} for "test"

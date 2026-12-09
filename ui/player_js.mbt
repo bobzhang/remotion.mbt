@@ -28,27 +28,19 @@ extern "js" fn js_client_width(el : DomNode) -> Double =
   #|(el) => el.clientWidth
 
 ///|
-extern "js" fn js_input_int(el : DomNode) -> Int32 =
-  #|(el) => (Number(el.value) | 0)
+extern "js" fn js_input_value(el : DomNode) -> String =
+  #|(el) => el.value
 
 ///|
 extern "js" fn js_set_input_value(el : DomNode, v : String) -> Unit =
   #|(el, v) => { el.value = v }
 
 ///|
-extern "js" fn js_set_text(el : DomNode, v : String) -> Unit =
-  #|(el, v) => { el.textContent = v }
-
-///|
-extern "js" fn js_console_error(msg : String) -> Unit =
-  #|(m) => console.error(m)
-
-///|
 /// An interactive player for a composition, like `@remotion/player`.
 pub struct Player {
   composition : Composition
   stage : DomNode
-  renderer : DomRenderer
+  renderer : DomRenderer[DomNode]
   mut frame : Int32
   mut playing : Bool
   mut loop_ : Bool
@@ -56,9 +48,8 @@ pub struct Player {
   mut anchor_time : Double
   mut anchor_frame : Int32
   priv listeners : Array[(Int32) -> Unit]
+  priv mut controls : DomRenderer[DomNode]?
   priv mut seek_bar : DomNode?
-  priv mut label : DomNode?
-  priv mut button : DomNode?
   priv mut generation : Int32
   priv cleanup : Array[() -> Unit]
   priv container : DomNode
@@ -85,7 +76,7 @@ pub fn Player::mount(
   playback_rate~ : Double = 1.0,
   initial_frame~ : Int32 = 0,
 ) -> Player {
-  js_clear(container)
+  remove_all_children(container)
   let cfg = composition.config
   let last = cfg.duration_in_frames - 1
   let initial_frame = if initial_frame < 0 {
@@ -96,7 +87,7 @@ pub fn Player::mount(
     initial_frame
   }
   let playback_rate = if playback_rate > 0.0 { playback_rate } else { 1.0 }
-  let outer = create_dom(
+  let outer : DomNode = create_host(
     h("div", attrs=[("class", "remotion-player")], style=[
       ("position", "relative"),
       ("width", "100%"),
@@ -106,17 +97,15 @@ pub fn Player::mount(
     ]),
     false,
   )
-  js_append_child(container, outer)
-  let stage = create_dom(
-    h("div", style=[
-      ("position", "absolute"),
-      ("left", "0"),
-      ("top", "0"),
-      ("transform-origin", "0 0"),
-    ]),
-    false,
-  )
-  js_append_child(outer, stage)
+  HostNode::append_child(container, outer)
+  let stage_style = [
+    ("position", "absolute"),
+    ("left", "0"),
+    ("top", "0"),
+    ("transform-origin", "0 0"),
+  ]
+  let stage : DomNode = create_host(h("div", style=stage_style), false)
+  HostNode::append_child(outer, stage)
   let player = {
     composition,
     stage,
@@ -128,9 +117,8 @@ pub fn Player::mount(
     anchor_time: 0.0,
     anchor_frame: initial_frame,
     listeners: [],
+    controls: None,
     seek_bar: None,
-    label: None,
-    button: None,
     generation: 0,
     cleanup: [],
     container,
@@ -138,7 +126,13 @@ pub fn Player::mount(
   let rescale = fn() {
     let w = js_client_width(outer)
     if w > 0.0 {
-      js_style_set(stage, "transform", "scale(\{w / cfg.width.to_double()})")
+      HostNode::set_attribute(
+        stage,
+        "style",
+        style_to_string(
+          [..stage_style, ("transform", "scale(\{w / cfg.width.to_double()})")],
+        ),
+      )
     }
   }
   rescale()
@@ -155,8 +149,7 @@ pub fn Player::mount(
 
 ///|
 fn Player::build_controls(self : Player, container : DomNode) -> Unit {
-  let last = self.composition.config.duration_in_frames - 1
-  let bar = create_dom(
+  let bar : DomNode = create_host(
     h("div", attrs=[("class", "remotion-player-controls")], style=[
       ("display", "flex"),
       ("gap", "8px"),
@@ -166,41 +159,48 @@ fn Player::build_controls(self : Player, container : DomNode) -> Unit {
     ]),
     false,
   )
-  let button = create_dom(
-    h("button", attrs=[("type", "button")], children=[text("Play")]),
-    false,
-  )
-  let seek = create_dom(
+  HostNode::append_child(container, bar)
+  let controls = DomRenderer::new(bar)
+  controls.render(self.controls_view())
+  let button = HostNode::child_at(bar, 0)
+  let seek = HostNode::child_at(bar, 1)
+  js_on(button, "click", () => self.toggle())
+  js_on(seek, "input", () => {
+    let frame = @core.js_number_of_string(js_input_value(seek))
+    self.seek_to(@core.to_int32(frame))
+  })
+  self.controls = Some(controls)
+  self.seek_bar = Some(seek)
+}
+
+///|
+/// The play button, seek bar and time label.
+fn Player::controls_view(self : Player) -> Node {
+  let cfg = self.composition.config
+  let time = "\{format_time(self.frame, cfg.fps)} / \{format_time(cfg.duration_in_frames, cfg.fps)}  (frame \{self.frame})"
+  fragment([
+    h("button", attrs=[("type", "button")], children=[
+      text(if self.playing { "Pause" } else { "Play" }),
+    ]),
     h(
       "input",
       attrs=[
         ("type", "range"),
         ("min", "0"),
-        ("max", last.to_string()),
+        ("max", (cfg.duration_in_frames - 1).to_string()),
         ("step", "1"),
-        ("value", "0"),
       ],
       style=[("flex", "1")],
     ),
-    false,
-  )
-  let label = create_dom(h("span", style=[("min-width", "9em")]), false)
-  js_append_child(bar, button)
-  js_append_child(bar, seek)
-  js_append_child(bar, label)
-  js_append_child(container, bar)
-  js_on(button, "click", fn() { self.toggle() })
-  js_on(seek, "input", fn() { self.seek_to(js_input_int(seek)) })
-  self.seek_bar = Some(seek)
-  self.label = Some(label)
-  self.button = Some(button)
+    h("span", style=[("min-width", "9em")], children=[text(time)]),
+  ])
 }
 
 ///|
 fn Player::draw(self : Player) -> Unit {
   let node = self.composition.render_frame(self.frame) catch {
     e => {
-      js_console_error("Error rendering frame \{self.frame}: \{e}")
+      println("Error rendering frame \{self.frame}: \{e}")
       h(
         "pre",
         style=[
@@ -216,18 +216,13 @@ fn Player::draw(self : Player) -> Unit {
     }
   }
   self.renderer.render(node)
-  let cfg = self.composition.config
-  if self.seek_bar is Some(s) {
-    js_set_input_value(s, self.frame.to_string())
+  if self.controls is Some(controls) {
+    controls.render(self.controls_view())
   }
-  if self.label is Some(l) {
-    js_set_text(
-      l,
-      "\{format_time(self.frame, cfg.fps)} / \{format_time(cfg.duration_in_frames, cfg.fps)}  (frame \{self.frame})",
-    )
-  }
-  if self.button is Some(b) {
-    js_set_text(b, if self.playing { "Pause" } else { "Play" })
+  if self.seek_bar is Some(seek) {
+    // The `value` property, not the attribute: it moves the thumb even
+    // after the user has dragged it.
+    js_set_input_value(seek, self.frame.to_string())
   }
   for l in self.listeners {
     l(self.frame)
@@ -341,7 +336,7 @@ pub fn Player::destroy(self : Player) -> Unit {
   }
   self.cleanup.clear()
   self.listeners.clear()
-  js_clear(self.container)
+  remove_all_children(self.container)
 }
 
 ///|

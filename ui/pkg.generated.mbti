@@ -7,6 +7,10 @@ import {
 }
 
 // Values
+pub const SVG_NS : String = "http://www.w3.org/2000/svg"
+
+pub const XHTML_NS : String = "http://www.w3.org/1999/xhtml"
+
 pub fn absolute_fill(style? : Array[(String, String)], attrs? : Array[(String, String)], children? : Array[Node]) -> Node
 
 pub fn css_property(String) -> String
@@ -67,13 +71,14 @@ pub fn Ctx::with_exiting(Self, Double) -> Self
 
 #external
 pub type DomNode
+pub impl HostNode for DomNode
 
-pub struct DomRenderer {
-  container : DomNode
-  mut previous : Array[Node]
+pub struct DomRenderer[N] {
+  container : N
+  // private fields
 }
-pub fn DomRenderer::new(DomNode) -> Self
-pub fn DomRenderer::render(Self, Node) -> Unit
+pub fn[N : HostNode] DomRenderer::new(N) -> Self[N]
+pub fn[N : HostNode] DomRenderer::render(Self[N], Node) -> Unit
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Element {
@@ -100,7 +105,7 @@ pub(all) enum Node {
 pub struct Player {
   composition : Composition
   stage : DomNode
-  renderer : DomRenderer
+  renderer : DomRenderer[DomNode]
   mut frame : Int32
   mut playing : Bool
   mut loop_ : Bool
@@ -135,3 +140,16 @@ pub fn SeriesItem::new(Double, offset? : Double, playback_rate? : Double, layout
 pub type Component = (Ctx) -> Node raise
 
 // Traits
+pub(open) trait HostNode {
+  fn create_element(ns~ : String, tag~ : String) -> Self
+  fn create_text(String) -> Self
+  fn create_placeholder() -> Self
+  fn set_attribute(Self, String, String) -> Unit
+  fn remove_attribute(Self, String) -> Unit
+  fn set_text(Self, String) -> Unit
+  fn append_child(Self, Self) -> Unit
+  fn replace_child(Self, new~ : Self, old~ : Self) -> Unit
+  fn remove_child(Self, Self) -> Unit
+  fn child_at(Self, Int32) -> Self
+  fn child_count(Self) -> Int32
+}

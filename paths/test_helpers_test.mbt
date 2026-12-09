@@ -48,7 +48,6 @@ fn index_str(i : @paths.InstructionAtLength) -> String {
 ///|
 /// Splits `s` into number and non-number tokens: `"M1.5 -2"` becomes
 /// `[Text("M"), Num(1.5), Text(" "), Num(-2)]`.
-#derive(Debug, Eq)
 priv enum Token {
   Num(Double)
   Text(String)
@@ -122,8 +121,9 @@ fn assert_matches_reference(
         (Num(x), Num(y)) =>
           x == y ||
           (x.is_nan() && y.is_nan()) ||
-          (x - y).abs() <= 1.0e-9 * @math.maximum(1.0, y.abs())
-        (x, y) => x == y
+          (x - y).abs() <= 1.0e-9 * (if y.abs() > 1.0 { y.abs() } else { 1.0 })
+        (Text(x), Text(y)) => x == y
+        _ => false
       }
     })
   if !ok {
