@@ -3,7 +3,7 @@ name = "{{username}}/{{module}}"
 version = "0.1.0"
 
 import {
-  "bobzhang/remotion@0.7.0",
+  "bobzhang/remotion@0.7.1",
 }
 
 readme = "README.md"

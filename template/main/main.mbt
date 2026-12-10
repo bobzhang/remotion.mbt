@@ -33,11 +33,9 @@ fn title_scene(ctx : @ui.Ctx) -> @ui.Node raise {
         ],
         children=[@ui.text("My first video")],
       ),
-      @ui.h(
-        "p",
-        style=[("font-size", "40px"), ("opacity", num(fade))],
-        children=[@ui.text("made with MoonBit")],
-      ),
+      @ui.h("p", style=[("font-size", "40px"), ("opacity", num(fade))], children=[
+        @ui.text("made with MoonBit"),
+      ]),
     ],
   )
 }
