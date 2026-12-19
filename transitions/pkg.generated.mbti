@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "bobzhang/remotion/transitions"
 
 import {
@@ -70,9 +70,7 @@ pub(all) enum SlideDirection {
   FromBottom
 }
 
-pub struct TransitionPresentation {
-  // private fields
-}
+type TransitionPresentation
 pub fn TransitionPresentation::apply(Self, PresentationContext, @ui.Node) -> @ui.Node raise
 pub fn TransitionPresentation::new((PresentationContext, @ui.Node) -> @ui.Node raise?) -> Self
 
@@ -89,9 +87,7 @@ pub(all) struct TransitionState {
   is_in_transition_series : Bool
 }
 
-pub struct TransitionTiming {
-  // private fields
-}
+type TransitionTiming
 pub fn TransitionTiming::duration_in_frames(Self, fps~ : Double) -> Double raise
 pub fn TransitionTiming::new(duration_in_frames~ : (Double) -> Double raise?, progress~ : (Double, Double) -> Double raise?) -> Self
 pub fn TransitionTiming::progress(Self, frame~ : Double, fps~ : Double) -> Double raise
