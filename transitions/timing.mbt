@@ -2,9 +2,9 @@
 /// How long a transition lasts and how its progress evolves: Remotion's
 /// `TransitionTiming`. Build one with `linear_timing`, `spring_timing` or
 /// `TransitionTiming::new`.
-pub struct TransitionTiming {
-  priv duration : (Double) -> Double raise
-  priv progress : (Double, Double) -> Double raise
+struct TransitionTiming {
+  duration : (Double) -> Double raise
+  progress : (Double, Double) -> Double raise
 }
 
 ///|

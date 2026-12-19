@@ -23,8 +23,8 @@ pub(all) struct PresentationContext {
 ///|
 /// The look of a transition (Remotion's `TransitionPresentation`): wraps the
 /// entering or exiting scene in whatever styling animates it.
-pub struct TransitionPresentation {
-  priv render : (PresentationContext, @ui.Node) -> @ui.Node raise
+struct TransitionPresentation {
+  render : (PresentationContext, @ui.Node) -> @ui.Node raise
 }
 
 ///|
