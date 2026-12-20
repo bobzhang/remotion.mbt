@@ -85,19 +85,17 @@ fn is_digit_unit(c : UInt16) -> Bool {
 fn scan_number(s : String, start : Int32) -> Int32? {
   let n = s.length()
   let mut i = start
-  if i < n && (s.code_unit_at(i) == '-' || s.code_unit_at(i) == '+') {
+  if i < n && (s[i] == '-' || s[i] == '+') {
     i += 1
   }
   let int_start = i
-  while i < n && is_digit_unit(s.code_unit_at(i)) {
+  while i < n && is_digit_unit(s[i]) {
     i += 1
   }
   let int_digits = i - int_start
-  if i + 1 < n &&
-    s.code_unit_at(i) == '.' &&
-    is_digit_unit(s.code_unit_at(i + 1)) {
+  if i + 1 < n && s[i] == '.' && is_digit_unit(s[i + 1]) {
     i += 1
-    while i < n && is_digit_unit(s.code_unit_at(i)) {
+    while i < n && is_digit_unit(s[i]) {
       i += 1
     }
     Some(i - start)
@@ -132,11 +130,11 @@ fn is_js_space(c : Int32) -> Bool {
 pub fn js_trim(s : String) -> String {
   let n = s.length()
   let mut a = 0
-  while a < n && is_js_space(s.code_unit_at(a).to_int()) {
+  while a < n && is_js_space(s[a].to_int()) {
     a += 1
   }
   let mut b = n
-  while b > a && is_js_space(s.code_unit_at(b - 1).to_int()) {
+  while b > a && is_js_space(s[b - 1].to_int()) {
     b -= 1
   }
   s.unsafe_substring(start=a, end=b)
@@ -151,9 +149,9 @@ pub fn js_split_whitespace(s : String) -> Array[String] {
   let mut start = 0
   let mut i = 0
   while i < n {
-    if is_js_space(t.code_unit_at(i).to_int()) {
+    if is_js_space(t[i].to_int()) {
       out.push(t.unsafe_substring(start~, end=i))
-      while i < n && is_js_space(t.code_unit_at(i).to_int()) {
+      while i < n && is_js_space(t[i].to_int()) {
         i += 1
       }
       start = i

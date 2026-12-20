@@ -24,7 +24,7 @@ fn mulberry32(a : Double) -> Double {
 fn hash_code(s : String) -> Int32 {
   let mut hash = 0
   for i in 0..<s.length() {
-    let chr = s.code_unit_at(i).to_int()
+    let chr = s[i].to_int()
     hash = (hash << 5) - hash + chr
   }
   hash
