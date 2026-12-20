@@ -114,7 +114,7 @@ The two scenes overlap for the 20 frames of the transition, so the video
 lasts 60 + 90 - 20 = 130 frames. Inside a scene,
 `@transitions.transition_progress(ctx)` tells how far it is through its
 entering and exiting transitions. Write your own presentation with
-`TransitionPresentation::new`.
+`TransitionPresentation(...)`.
 
 ## Exporting video
 
