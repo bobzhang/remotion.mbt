@@ -12,7 +12,7 @@ priv struct Cursor {
 ///|
 fn Cursor::peek(self : Cursor) -> Int32 {
   if self.i < self.s.length() {
-    self.s.code_unit_at(self.i).to_int()
+    self.s[self.i].to_int()
   } else {
     -1
   }
@@ -187,12 +187,12 @@ fn hex_value(c : Int32) -> Int32? {
 ///|
 /// Parses `^#([0-9a-fA-F]{len})$` into its digits.
 fn match_hex(s : String, len : Int32) -> Array[Int32]? {
-  if s.length() != len + 1 || s.code_unit_at(0) != '#' {
+  if s.length() != len + 1 || s[0] != '#' {
     return None
   }
   let out = []
   for i in 1..<s.length() {
-    match hex_value(s.code_unit_at(i).to_int()) {
+    match hex_value(s[i].to_int()) {
       Some(v) => out.push(v)
       None => return None
     }

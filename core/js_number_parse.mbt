@@ -18,21 +18,21 @@ fn scan_decimal(s : StringView) -> (Decimal, Int32)? {
   let n = s.length()
   let digits_from = (start : Int32) => {
     let mut i = start
-    while i < n && is_digit_unit(s.code_unit_at(i)) {
+    while i < n && is_digit_unit(s[i]) {
       i += 1
     }
     i
   }
   let mut i = 0
-  let negative = n > 0 && s.code_unit_at(0) == '-'
-  if n > 0 && (s.code_unit_at(0) == '-' || s.code_unit_at(0) == '+') {
+  let negative = n > 0 && s[0] == '-'
+  if n > 0 && (s[0] == '-' || s[0] == '+') {
     i = 1
   }
   let int_start = i
   i = digits_from(i)
   let int_digits = s[int_start:i]
   let mut frac_digits = s[i:i]
-  if i < n && s.code_unit_at(i) == '.' {
+  if i < n && s[i] == '.' {
     let frac_end = digits_from(i + 1)
     if int_digits.length() > 0 || frac_end > i + 1 {
       frac_digits = s[i + 1:frac_end]
@@ -43,9 +43,9 @@ fn scan_decimal(s : StringView) -> (Decimal, Int32)? {
     return None
   }
   let mut exponent = s[i:i]
-  if i < n && (s.code_unit_at(i) == 'e' || s.code_unit_at(i) == 'E') {
+  if i < n && (s[i] == 'e' || s[i] == 'E') {
     let mut j = i + 1
-    if j < n && (s.code_unit_at(j) == '-' || s.code_unit_at(j) == '+') {
+    if j < n && (s[j] == '-' || s[j] == '+') {
       j += 1
     }
     let exp_end = digits_from(j)
@@ -129,8 +129,8 @@ pub fn js_number_of_string(s : String) -> Double {
   if t == "" {
     return 0.0
   }
-  let radix = if t.length() > 2 && t.code_unit_at(0) == '0' {
-    match t.code_unit_at(1) {
+  let radix = if t.length() > 2 && t[0] == '0' {
+    match t[1] {
       'x' | 'X' => 16
       'o' | 'O' => 8
       'b' | 'B' => 2

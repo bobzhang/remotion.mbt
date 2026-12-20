@@ -176,28 +176,28 @@ let transform_origin_keywords : Array[String] = [
 fn match_css_number(s : String) -> (String, String?)? {
   let n = s.length()
   let mut i = 0
-  if i < n && (s.code_unit_at(i) == '+' || s.code_unit_at(i) == '-') {
+  if i < n && (s[i] == '+' || s[i] == '-') {
     i += 1
   }
   let num_start = i
   let ds = i
-  while i < n && is_digit_unit(s.code_unit_at(i)) {
+  while i < n && is_digit_unit(s[i]) {
     i += 1
   }
   if i > ds {
-    if i < n && s.code_unit_at(i) == '.' {
+    if i < n && s[i] == '.' {
       i += 1
-      while i < n && is_digit_unit(s.code_unit_at(i)) {
+      while i < n && is_digit_unit(s[i]) {
         i += 1
       }
     }
   } else {
-    if !(i < n && s.code_unit_at(i) == '.') {
+    if !(i < n && s[i] == '.') {
       return None
     }
     i += 1
     let fs = i
-    while i < n && is_digit_unit(s.code_unit_at(i)) {
+    while i < n && is_digit_unit(s[i]) {
       i += 1
     }
     if i == fs {
@@ -211,7 +211,7 @@ fn match_css_number(s : String) -> (String, String?)? {
   }
   let us = i
   while i < n {
-    let c = s.code_unit_at(i)
+    let c = s[i]
     if (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '%' {
       i += 1
     } else {

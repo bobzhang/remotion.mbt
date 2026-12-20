@@ -38,8 +38,8 @@ fn check_unit_string(
   // `/([0-9.]+)([a-z%]+)/`
   let mut found = false
   for i in 0..<(input.length() - 1) {
-    let c = input.code_unit_at(i)
-    let d = input.code_unit_at(i + 1)
+    let c = input[i]
+    let d = input[i + 1]
     if ((c >= '0' && c <= '9') || c == '.') &&
       ((d >= 'a' && d <= 'z') || d == '%') {
       found = true

@@ -37,18 +37,18 @@ fn is_ascii_letter(c : UInt16) -> Bool {
 fn match_number_unit(s : String) -> (String, String)? {
   let n = s.length()
   let mut i = 0
-  if i < n && (s.code_unit_at(i) == '+' || s.code_unit_at(i) == '-') {
+  if i < n && (s[i] == '+' || s[i] == '-') {
     i += 1
   }
   let int_start = i
-  while i < n && is_ascii_digit(s.code_unit_at(i)) {
+  while i < n && is_ascii_digit(s[i]) {
     i += 1
   }
-  if i < n && s.code_unit_at(i) == '.' {
+  if i < n && s[i] == '.' {
     // `(?:\d*\.)` must be followed by `\d+`.
     i += 1
     let frac_start = i
-    while i < n && is_ascii_digit(s.code_unit_at(i)) {
+    while i < n && is_ascii_digit(s[i]) {
       i += 1
     }
     if i == frac_start {
@@ -57,13 +57,13 @@ fn match_number_unit(s : String) -> (String, String)? {
   } else if i == int_start {
     return None
   }
-  if i < n && (s.code_unit_at(i) == 'e' || s.code_unit_at(i) == 'E') {
+  if i < n && (s[i] == 'e' || s[i] == 'E') {
     let mut j = i + 1
-    if j < n && (s.code_unit_at(j) == '+' || s.code_unit_at(j) == '-') {
+    if j < n && (s[j] == '+' || s[j] == '-') {
       j += 1
     }
     let exp_start = j
-    while j < n && is_ascii_digit(s.code_unit_at(j)) {
+    while j < n && is_ascii_digit(s[j]) {
       j += 1
     }
     if j > exp_start {
@@ -71,8 +71,7 @@ fn match_number_unit(s : String) -> (String, String)? {
     }
   }
   let number_end = i
-  while i < n &&
-        (is_ascii_letter(s.code_unit_at(i)) || s.code_unit_at(i) == '%') {
+  while i < n && (is_ascii_letter(s[i]) || s[i] == '%') {
     i += 1
   }
   if i != n {
@@ -92,7 +91,7 @@ fn starts_like_number(s : String) -> Bool {
   if s.length() == 0 {
     return false
   }
-  let c = s.code_unit_at(0)
+  let c = s[0]
   is_ascii_digit(c) || c == '-' || c == '+' || c == '.'
 }
 
@@ -116,10 +115,10 @@ fn classify_number_or_unit(val : String) -> Part {
 fn get_trimmed(s : String, start : Int32, end : Int32) -> String {
   let mut start = start
   let mut end = end
-  while start < end && s.code_unit_at(start).to_int() <= 32 {
+  while start < end && s[start].to_int() <= 32 {
     start += 1
   }
-  while end > start && s.code_unit_at(end - 1).to_int() <= 32 {
+  while end > start && s[end - 1].to_int() <= 32 {
     end -= 1
   }
   s.unsafe_substring(start~, end~)
@@ -133,7 +132,7 @@ fn classify_args_of_function(value : String) -> Array[Part] {
   let mut start = 0
   let len = value.length()
   for i in 0..<len {
-    let code = value.code_unit_at(i)
+    let code = value[i]
     if code == '(' {
       nested += 1
     } else if code == ')' {
@@ -159,13 +158,13 @@ fn is_hex_digit(c : UInt16) -> Bool {
 /// `classifyNonFunctionPart`: hex colors, named colors, numbers with units, or
 /// other keywords.
 fn classify_non_function_part(token : String) -> Part {
-  let c0 = token.code_unit_at(0)
+  let c0 = token[0]
   if c0 == '#' {
     let len = token.length()
     if len == 4 || len == 5 || len == 7 || len == 9 {
       let mut valid = true
       for j in 1..<len {
-        if !is_hex_digit(token.code_unit_at(j)) {
+        if !is_hex_digit(token[j]) {
           valid = false
           break
         }
@@ -220,17 +219,17 @@ fn next_function(s : String, from : Int32) -> (Int32, Int32, String, String)? {
   let n = s.length()
   let mut i = from
   while i < n {
-    if !is_function_name_start(s.code_unit_at(i)) {
+    if !is_function_name_start(s[i]) {
       i += 1
       continue
     }
     let mut j = i + 1
-    while j < n && is_function_name_char(s.code_unit_at(j)) {
+    while j < n && is_function_name_char(s[j]) {
       j += 1
     }
-    if j < n && s.code_unit_at(j) == '(' {
+    if j < n && s[j] == '(' {
       let mut k = j + 1
-      while k < n && s.code_unit_at(k) != ')' {
+      while k < n && s[k] != ')' {
         k += 1
       }
       if k < n && k > j + 1 {
@@ -261,14 +260,14 @@ fn push_plain_tokens(
 ) -> Unit {
   let mut cursor = start
   while cursor < end {
-    while cursor < end && s.code_unit_at(cursor).to_int() <= 32 {
+    while cursor < end && s[cursor].to_int() <= 32 {
       cursor += 1
     }
     if cursor >= end {
       break
     }
     let mut token_end = cursor
-    while token_end < end && s.code_unit_at(token_end).to_int() > 32 {
+    while token_end < end && s[token_end].to_int() > 32 {
       token_end += 1
     }
     result.push(
