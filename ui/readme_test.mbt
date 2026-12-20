@@ -12,8 +12,8 @@ fn readme_title(ctx : @ui.Ctx) -> @ui.Node raise {
 ///|
 fn readme_root(ctx : @ui.Ctx) -> @ui.Node raise {
   @ui.series(ctx, [
-    @ui.SeriesItem::new(60, render=readme_title),
-    @ui.SeriesItem::new(60, offset=-10, render=ctx => {
+    @ui.SeriesItem(60, render=readme_title),
+    @ui.SeriesItem(60, offset=-10, render=ctx => {
       @ui.sequence(ctx, from=5, render=readme_title)
     }),
   ])
@@ -31,7 +31,7 @@ test "README: animating values" {
   let scale = @core.spring(
     frame~,
     fps=30,
-    config=@core.SpringConfig::new(damping=12),
+    config=@core.SpringConfig(damping=12),
   )
   let bg = @core.interpolate_colors(frame, [0, 30], ["red", "#00f"])
   let offset = @core.interpolate_string(frame, [0, 30], [
@@ -45,7 +45,7 @@ test "README: animating values" {
 
 ///|
 test "README: compositions" {
-  let comp = @ui.Composition::new(
+  let comp = @ui.Composition(
     id="Hello",
     width=1920,
     height=1080,

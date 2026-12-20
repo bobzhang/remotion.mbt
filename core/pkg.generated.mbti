@@ -108,6 +108,7 @@ pub struct Easing {
   should_extend_right : Bool
   // private fields
 }
+pub fn Easing::Easing((Double) -> Double, should_extend_right? : Bool) -> Self
 pub fn Easing::apply(Self, Double) -> Double
 pub fn Easing::back(s? : Double) -> Self
 pub fn Easing::bezier(Double, Double, Double, Double) -> Self raise RemotionError
@@ -121,7 +122,6 @@ pub fn Easing::in_(Self) -> Self
 pub fn Easing::in_out(Self) -> Self
 pub fn Easing::is_step1(Self) -> Bool
 pub fn Easing::linear() -> Self
-pub fn Easing::new((Double) -> Double, should_extend_right? : Bool) -> Self
 pub fn Easing::out(Self) -> Self
 pub fn Easing::poly(Double) -> Self
 pub fn Easing::quad() -> Self
@@ -151,7 +151,7 @@ pub(all) struct InterpolateOptions {
   output_type : OutputType?
   posterize : Double?
 }
-pub fn InterpolateOptions::new(easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, extrapolate? : Extrapolate, output? : InterpolateOutput, output_type? : OutputType, posterize? : Double) -> Self
+pub fn InterpolateOptions::InterpolateOptions(easing? : Easing, easings? : Array[Easing], extrapolate_left? : Extrapolate, extrapolate_right? : Extrapolate, extrapolate? : Extrapolate, output? : InterpolateOutput, output_type? : OutputType, posterize? : Double) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) enum InterpolateOutput {
@@ -218,8 +218,8 @@ pub(all) struct SpringConfig {
   stiffness : Double?
   overshoot_clamping : Bool?
 }
+pub fn SpringConfig::SpringConfig(damping? : Double, mass? : Double, stiffness? : Double, overshoot_clamping? : Bool) -> Self
 pub fn SpringConfig::default() -> Self
-pub fn SpringConfig::new(damping? : Double, mass? : Double, stiffness? : Double, overshoot_clamping? : Bool) -> Self
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TimelinePosition {

@@ -55,12 +55,7 @@ test "Posterize option must be a positive finite number for colors" {
 ///|
 test "Easing remaps color interpolation" {
   assert_eq(
-    ic(
-      0.5,
-      [0, 1],
-      ["black", "white"],
-      easing=@core.Easing::new(fn(x) { x * x }),
-    ),
+    ic(0.5, [0, 1], ["black", "white"], easing=@core.Easing(fn(x) { x * x })),
     "rgba(64, 64, 64, 1)",
   )
 }
@@ -70,7 +65,7 @@ test "Easing array remaps color interpolation per segment" {
   assert_eq(
     ic(15, [0, 10, 20], ["black", "red", "white"], easings=[
       @core.Easing::linear(),
-      @core.Easing::new(fn(x) { x * x }),
+      @core.Easing(fn(x) { x * x }),
     ]),
     "rgba(255, 64, 64, 1)",
   )

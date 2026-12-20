@@ -29,7 +29,7 @@ struct TransitionPresentation {
 
 ///|
 /// A custom presentation.
-pub fn TransitionPresentation::new(
+pub fn TransitionPresentation::TransitionPresentation(
   render : (PresentationContext, @ui.Node) -> @ui.Node raise?,
 ) -> TransitionPresentation {
   { render: fn(p, children) raise { render(p, children) }, }
@@ -117,7 +117,7 @@ pub fn none(
   enter_style~ : Array[(String, String)] = [],
   exit_style~ : Array[(String, String)] = [],
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     @ui.absolute_fill(style=pick(p.direction, enter_style, exit_style), children=[
       children,
     ])
@@ -131,7 +131,7 @@ pub fn fade(
   exit_style~ : Array[(String, String)] = [],
   should_fade_out_exiting_scene~ : Bool = false,
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let opacity = match p.direction {
       Entering => p.progress
       Exiting =>
@@ -171,7 +171,7 @@ pub fn slide(
   enter_style~ : Array[(String, String)] = [],
   exit_style~ : Array[(String, String)] = [],
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let progress = p.progress
     // Overlap the two scenes slightly to avoid a hairline gap between them.
     let corrected = if progress == 1.0 {
@@ -266,7 +266,7 @@ pub fn wipe(
   inner_enter_style~ : Array[(String, String)] = [],
   inner_exit_style~ : Array[(String, String)] = [],
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let polygon = match p.direction {
       Entering => polygon_in(p.progress, direction)
       Exiting => polygon_out(1.0 - p.progress, direction)
@@ -301,7 +301,7 @@ pub fn flip(
   inner_enter_style~ : Array[(String, String)] = [],
   inner_exit_style~ : Array[(String, String)] = [],
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let towards_negative = direction is (FromRight | FromTop)
     let start_entering = if towards_negative { 180.0 } else { -180.0 }
     let end_entering = if towards_negative { -180.0 } else { 180.0 }
@@ -360,7 +360,7 @@ pub fn clock_wipe(
   inner_enter_style~ : Array[(String, String)] = [],
   inner_exit_style~ : Array[(String, String)] = [],
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let radius = (width * width + height * height).sqrt() / 2.0
     let pie = @shapes.make_pie(radius~, progress=p.progress)
     let path = @paths.translate_path(
@@ -394,7 +394,7 @@ pub fn iris(
   inner_enter_style~ : Array[(String, String)] = [],
   inner_exit_style~ : Array[(String, String)] = [],
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let max_radius = (width * width + height * height).sqrt() / 2.0
     let radius = match p.direction {
       Entering => max_radius * p.progress
@@ -478,7 +478,7 @@ pub fn push_cut(
       "flashFrames passed to pushCut() must be greater than or equal to 0, received \{n(flash_frames)}",
     )
   }
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let entering = p.direction is Entering
     let progress = p.progress
     let outgoing = @core.interpolate(

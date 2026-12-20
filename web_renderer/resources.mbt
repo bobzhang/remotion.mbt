@@ -45,7 +45,7 @@ priv struct Inliner {
 }
 
 ///|
-fn Inliner::new() -> Inliner {
+fn Inliner::Inliner() -> Inliner {
   { cache: Map([]), }
 }
 

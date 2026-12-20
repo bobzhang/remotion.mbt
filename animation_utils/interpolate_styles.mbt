@@ -12,7 +12,7 @@ priv struct Part {
 }
 
 ///|
-fn Part::new(
+fn Part::Part(
   color? : String,
   number? : Double,
   unit? : String,
@@ -101,13 +101,9 @@ fn starts_like_number(s : String) -> Bool {
 fn classify_number_or_unit(val : String) -> Part {
   if starts_like_number(val) && match_number_unit(val) is Some((num, unit)) {
     let number = @core.js_number_of_string(num)
-    return if unit == "" {
-      Part::new(number~)
-    } else {
-      Part::new(number~, unit~)
-    }
+    return if unit == "" { Part(number~) } else { Part(number~, unit~) }
   }
-  Part::new(unit=val)
+  Part(unit=val)
 }
 
 ///|
@@ -170,12 +166,12 @@ fn classify_non_function_part(token : String) -> Part {
         }
       }
       if valid {
-        return Part::new(color=token)
+        return Part(color=token)
       }
     }
   } else if c0 >= 'a' && c0 <= 'z' {
     if @core.color_names.contains(token) {
-      return Part::new(color=token)
+      return Part(color=token)
     }
   }
   classify_number_or_unit(token)
@@ -283,7 +279,7 @@ fn push_plain_tokens(
 /// `breakDownValueIntoUnitNumberAndFunctions`.
 fn break_down(value : CssValue) -> Array[Part] {
   let s = match value {
-    Num(n) => return [Part::new(number=n)]
+    Num(n) => return [Part(number=n)]
     Str(s) => s
   }
   let result = []
@@ -292,9 +288,9 @@ fn break_down(value : CssValue) -> Array[Part] {
     push_plain_tokens(result, s, last, index)
     let full = s.unsafe_substring(start=index, end~)
     if is_color_function(name, args, full) {
-      result.push(Part::new(color=full))
+      result.push(Part(color=full))
     } else {
-      result.push(Part::new(func=(name, classify_args_of_function(args))))
+      result.push(Part(func=(name, classify_args_of_function(args))))
     }
     last = end
   }

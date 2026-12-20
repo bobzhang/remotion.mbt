@@ -12,7 +12,7 @@ fn num(x : Double) -> String {
 /// Scene 1: a title that springs in.
 fn title_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   // 0 → 1 with a little overshoot, starting at the scene's first frame.
-  let pop = ctx.spring(config=@core.SpringConfig::new(damping=12))
+  let pop = ctx.spring(config=@core.SpringConfig(damping=12))
   // 0 → 1 over frames 10 to 30, then held.
   let fade = ctx.interpolate([10, 30], [0, 1], extrapolate=Clamp)
   @ui.absolute_fill(
@@ -50,7 +50,7 @@ fn list_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   let rows = items.mapi((i, item) => {
     let p = ctx.spring(
       delay=8.0 + i.to_double() * 8.0,
-      config=@core.SpringConfig::new(damping=200),
+      config=@core.SpringConfig(damping=200),
     )
     @ui.h(
       "li",
@@ -89,7 +89,7 @@ fn video(ctx : @ui.Ctx) -> @ui.Node raise {
 
 ///|
 fn main {
-  let composition = @ui.Composition::new(
+  let composition = @ui.Composition(
     id="MyVideo",
     width=1280,
     height=720,

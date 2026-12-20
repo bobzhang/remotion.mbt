@@ -78,7 +78,7 @@ pub struct Composition {
   config : @core.VideoConfig
   component : (Ctx) -> Node raise
 }
-pub fn Composition::new(id~ : String, width~ : Int32, height~ : Int32, fps~ : Double, duration_in_frames~ : Int32, (Ctx) -> Node raise?) -> Self raise @core.RemotionError
+pub fn Composition::Composition(id~ : String, width~ : Int32, height~ : Int32, fps~ : Double, duration_in_frames~ : Int32, (Ctx) -> Node raise?) -> Self raise @core.RemotionError
 pub fn Composition::render_frame(Self, Int32) -> Node raise
 pub fn Composition::render_still(Self, Int32) -> String raise
 pub fn Composition::render_still_svg(Self, Int32, css? : String) -> String raise
@@ -109,7 +109,7 @@ pub struct DomRenderer[N] {
   container : N
   // private fields
 }
-pub fn[N : HostNode] DomRenderer::new(N) -> Self[N]
+pub fn[N : HostNode] DomRenderer::DomRenderer(N) -> Self[N]
 pub fn[N : HostNode] DomRenderer::render(Self[N], Node) -> Unit
 
 #derive(Eq, @debug.Debug)
@@ -205,7 +205,7 @@ pub struct SeriesItem {
   style : Array[(String, String)]
   render : (Ctx) -> Node raise
 }
-pub fn SeriesItem::new(Double, offset? : Double, playback_rate? : Double, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Self
+pub fn SeriesItem::SeriesItem(Double, offset? : Double, playback_rate? : Double, layout? : Layout, name? : String, style? : Array[(String, String)], render~ : (Ctx) -> Node raise?) -> Self
 
 // Type aliases
 pub type Component = (Ctx) -> Node raise

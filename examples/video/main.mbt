@@ -37,7 +37,7 @@ fn tile(
   radius~ : String = "18px",
   children : Array[@ui.Node],
 ) -> @ui.Node raise {
-  let p = ctx.spring(config=@core.SpringConfig::new(damping=14), delay~)
+  let p = ctx.spring(config=@core.SpringConfig(damping=14), delay~)
   @ui.h(
     "div",
     style=[
@@ -180,7 +180,7 @@ fn clips(ctx : @ui.Ctx) -> @ui.Node raise {
 
 ///|
 fn main {
-  let composition = @ui.Composition::new(
+  let composition = @ui.Composition(
     id="Video",
     width=1280,
     height=720,

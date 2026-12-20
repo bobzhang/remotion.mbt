@@ -185,9 +185,9 @@ test "Series plays items back to back with offsets" {
   }
   let content = fn(ctx) raise {
     @ui.series(ctx, [
-      @ui.SeriesItem::new(10, render=item("a")),
-      @ui.SeriesItem::new(10, offset=5, render=item("b")),
-      @ui.SeriesItem::new(20, offset=-5, render=item("c")),
+      @ui.SeriesItem(10, render=item("a")),
+      @ui.SeriesItem(10, offset=5, render=item("b")),
+      @ui.SeriesItem(20, offset=-5, render=item("c")),
     ])
   }
   assert_eq(texts_at(0, content), ["a0"])
@@ -202,7 +202,7 @@ test "Series plays items back to back with offsets" {
 ///|
 test "Series validates offsets" {
   let r = texts_at(0, ctx => {
-    @ui.series(ctx, [@ui.SeriesItem::new(10, offset=1.5, render=frame_label)])
+    @ui.series(ctx, [@ui.SeriesItem(10, offset=1.5, render=frame_label)])
   }) catch {
     e => [e.to_string()]
   }
@@ -267,7 +267,7 @@ test "Sequence playbackRate speeds up the child clock" {
 
 ///|
 test "render_to_string of a composition" {
-  let comp = @ui.Composition::new(
+  let comp = @ui.Composition(
     id="hello",
     width=320,
     height=180,

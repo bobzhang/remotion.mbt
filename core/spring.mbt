@@ -18,7 +18,7 @@ pub fn SpringConfig::default() -> SpringConfig {
 
 ///|
 /// Builds a spring config; omitted fields use the defaults.
-pub fn SpringConfig::new(
+pub fn SpringConfig::SpringConfig(
   damping? : Double,
   mass? : Double,
   stiffness? : Double,

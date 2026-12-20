@@ -7,7 +7,7 @@ pub struct Composition {
 
 ///|
 /// Defines a composition, validating its dimensions, fps and duration.
-pub fn Composition::new(
+pub fn Composition::Composition(
   id~ : String,
   width~ : Int32,
   height~ : Int32,

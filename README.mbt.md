@@ -48,7 +48,7 @@ let frame = 15.0
 // Fade in over the first 30 frames, clamped afterwards.
 let opacity = @core.interpolate(frame, [0, 30], [0, 1], extrapolate_right=Clamp)
 // A physics-based spring at 30 fps.
-let scale = @core.spring(frame~, fps=30, config=@core.SpringConfig::new(damping=12))
+let scale = @core.spring(frame~, fps=30, config=@core.SpringConfig(damping=12))
 // Colors and CSS transform strings.
 let bg = @core.interpolate_colors(frame, [0, 30], ["red", "#00f"]) // "rgba(128, 0, 128, 1)"
 let offset = @core.interpolate_string(frame, [0, 30], ["0px 0px", "100px 50px"]) // "50px 25px"
@@ -75,14 +75,14 @@ fn title(ctx : @ui.Ctx) -> @ui.Node raise {
 
 fn root(ctx : @ui.Ctx) -> @ui.Node raise {
   @ui.series(ctx, [
-    @ui.SeriesItem::new(60, render=title),
-    @ui.SeriesItem::new(60, offset=-10, render=ctx => {
+    @ui.SeriesItem(60, render=title),
+    @ui.SeriesItem(60, offset=-10, render=ctx => {
       @ui.sequence(ctx, from=5, render=title)
     }),
   ])
 }
 
-let comp = @ui.Composition::new(
+let comp = @ui.Composition(
   id="Hello", width=1920, height=1080, fps=30, duration_in_frames=120, root,
 )
 // Server-side: an HTML string for any frame.

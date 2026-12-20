@@ -91,7 +91,7 @@ priv struct VideoFrames {
 }
 
 ///|
-fn VideoFrames::new(fps : Double) -> VideoFrames {
+fn VideoFrames::VideoFrames(fps : Double) -> VideoFrames {
   { fps, sources: Map([]), }
 }
 

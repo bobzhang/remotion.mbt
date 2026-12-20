@@ -172,7 +172,7 @@ test "A single non-numeric string keyframe does not require easing" {
 
 ///|
 test "Can interpolate font weights with an explicit output type" {
-  let options = @core.InterpolateOptions::new(output_type=FontWeight)
+  let options = @core.InterpolateOptions(output_type=FontWeight)
   assert_eq(
     @core.interpolate_value(0.5, [0, 1], [Str("normal"), Str("bold")], options~),
     Num(550),
@@ -199,7 +199,7 @@ test "Font weight keywords require an explicit output type" {
 
 ///|
 test "Font weights must be absolute values in the CSS range" {
-  let options = @core.InterpolateOptions::new(output_type=FontWeight)
+  let options = @core.InterpolateOptions(output_type=FontWeight)
   expect_to_throw(
     fn() raise {
       ignore(
@@ -273,7 +273,7 @@ test "Explicit string output types validate the output range" {
           0.5,
           [0, 1],
           [Num(0), Num(90)],
-          options=@core.InterpolateOptions::new(output_type=Rotate),
+          options=@core.InterpolateOptions(output_type=Rotate),
         ),
       )
     },
@@ -404,8 +404,8 @@ test "Easing test" {
 
 ///|
 test "Easing array: one easing per segment between keyframes" {
-  let linear = @core.Easing::new(fn(t) { t })
-  let quad = @core.Easing::new(fn(t) { t * t })
+  let linear = @core.Easing(fn(t) { t })
+  let quad = @core.Easing(fn(t) { t * t })
   // Midpoint of second segment [10, 20]: normalized t = 0.5, quad -> 0.25
   assert_eq(
     @core.interpolate(15, [0, 10, 20], [0, 10, 20], easings=[linear, quad]),
@@ -415,8 +415,8 @@ test "Easing array: one easing per segment between keyframes" {
 
 ///|
 test "Easing array: first segment easing only affects first segment" {
-  let linear = @core.Easing::new(fn(t) { t })
-  let quad = @core.Easing::new(fn(t) { t * t })
+  let linear = @core.Easing(fn(t) { t })
+  let quad = @core.Easing(fn(t) { t * t })
   assert_eq(
     @core.interpolate(5, [0, 10, 20], [0, 10, 20], easings=[quad, linear]),
     2.5,

@@ -61,7 +61,7 @@ pub(all) struct InterpolateOptions {
 ///|
 /// Builds interpolation options. `easing` and `easings` are mutually
 /// exclusive; `easings` gives one easing per segment.
-pub fn InterpolateOptions::new(
+pub fn InterpolateOptions::InterpolateOptions(
   easing? : Easing,
   easings? : Array[Easing],
   extrapolate_left? : Extrapolate,
@@ -1185,7 +1185,7 @@ pub fn interpolate_value(
   input : Double,
   input_range : ArrayView[Double],
   output_range : ArrayView[InterpolateValue],
-  options~ : InterpolateOptions = InterpolateOptions::new(),
+  options~ : InterpolateOptions = InterpolateOptions(),
 ) -> InterpolateValue raise RemotionError {
   interpolate_value_impl(input, input_range, output_range, options) catch {
     e => raise to_remotion_error(e)
@@ -1217,7 +1217,7 @@ pub fn interpolate(
   output? : InterpolateOutput,
   posterize? : Double,
 ) -> Double raise RemotionError {
-  let options = InterpolateOptions::new(
+  let options = InterpolateOptions(
     easing?,
     easings?,
     extrapolate_left?,
@@ -1251,7 +1251,7 @@ pub fn interpolate_font_weight(
   extrapolate? : Extrapolate,
   posterize? : Double,
 ) -> Double raise RemotionError {
-  let options = InterpolateOptions::new(
+  let options = InterpolateOptions(
     easing?,
     easings?,
     extrapolate_left?,
@@ -1288,7 +1288,7 @@ pub fn interpolate_string(
   output_type? : OutputType,
   posterize? : Double,
 ) -> String raise RemotionError {
-  let options = InterpolateOptions::new(
+  let options = InterpolateOptions(
     easing?,
     easings?,
     extrapolate_left?,
@@ -1323,7 +1323,7 @@ pub fn interpolate_tuple(
   output? : InterpolateOutput,
   posterize? : Double,
 ) -> Array[Double] raise RemotionError {
-  let options = InterpolateOptions::new(
+  let options = InterpolateOptions(
     easing?,
     easings?,
     extrapolate_left?,
@@ -1349,7 +1349,7 @@ pub fn interpolate_tuple(
 pub fn prepare_numeric_interpolation(
   input_range : Array[Double],
   output_range : Array[Double],
-  options~ : InterpolateOptions = InterpolateOptions::new(),
+  options~ : InterpolateOptions = InterpolateOptions(),
 ) -> ((Double) -> Double) raise RemotionError {
   let first = if input_range.length() > 0 { input_range[0] } else { 0.0 }
   let options = { ..options, output_type: None, }

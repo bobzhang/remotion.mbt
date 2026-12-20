@@ -68,7 +68,7 @@ fn kinetic_text(
   for c in text {
     let s = ctx.spring(
       delay=delay + i.to_double() * stagger,
-      config=@core.SpringConfig::new(damping=11, mass=0.7),
+      config=@core.SpringConfig(damping=11, mass=0.7),
     )
     let wobble = (@core.random_num(i.to_double() + 0.37) - 0.5) * 120.0
     let ch = if c == ' ' { "\u{a0}" } else { c.to_string() }

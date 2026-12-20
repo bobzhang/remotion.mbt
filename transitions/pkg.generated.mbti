@@ -71,8 +71,8 @@ pub(all) enum SlideDirection {
 }
 
 type TransitionPresentation
+pub fn TransitionPresentation::TransitionPresentation((PresentationContext, @ui.Node) -> @ui.Node raise?) -> Self
 pub fn TransitionPresentation::apply(Self, PresentationContext, @ui.Node) -> @ui.Node raise
-pub fn TransitionPresentation::new((PresentationContext, @ui.Node) -> @ui.Node raise?) -> Self
 
 pub enum TransitionSeriesItem {
   Scene(SceneItem)
@@ -88,8 +88,8 @@ pub(all) struct TransitionState {
 }
 
 type TransitionTiming
+pub fn TransitionTiming::TransitionTiming(duration_in_frames~ : (Double) -> Double raise?, progress~ : (Double, Double) -> Double raise?) -> Self
 pub fn TransitionTiming::duration_in_frames(Self, fps~ : Double) -> Double raise
-pub fn TransitionTiming::new(duration_in_frames~ : (Double) -> Double raise?, progress~ : (Double, Double) -> Double raise?) -> Self
 pub fn TransitionTiming::progress(Self, frame~ : Double, fps~ : Double) -> Double raise
 
 #derive(Eq, @debug.Debug)

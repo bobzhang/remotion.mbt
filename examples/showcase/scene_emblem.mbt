@@ -199,7 +199,7 @@ fn emblem_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   } else {
     []
   }
-  let intro = ctx.spring(config=@core.SpringConfig::new(damping=18, mass=1.2))
+  let intro = ctx.spring(config=@core.SpringConfig(damping=18, mass=1.2))
   let emblem = @ui.h(
     "g",
     attrs=[
