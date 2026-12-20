@@ -8,7 +8,7 @@ fn num(x : Double) -> String {
 fn title_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   let frame = ctx.current_frame()
   let bg = @core.interpolate_colors(frame, [0, 60], ["#0b1021", "#3b1d6e"])
-  let pop = ctx.spring(config=@core.SpringConfig::new(damping=12))
+  let pop = ctx.spring(config=@core.SpringConfig(damping=12))
   let scale = @core.interpolate(pop, [0, 1], [0.4, 1])
   let opacity = ctx.interpolate([0, 20], [0, 1], extrapolate=Clamp)
   let subtitle_y = ctx.interpolate(
@@ -116,7 +116,7 @@ fn bars_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   for i, v in values {
     let grow = ctx.spring(
       delay=i.to_double() * 6.0,
-      config=@core.SpringConfig::new(damping=14),
+      config=@core.SpringConfig(damping=14),
     )
     bars.push(
       @ui.h("div", style=[
@@ -143,15 +143,15 @@ fn bars_scene(ctx : @ui.Ctx) -> @ui.Node raise {
 ///|
 fn root(ctx : @ui.Ctx) -> @ui.Node raise {
   @ui.series(ctx, [
-    @ui.SeriesItem::new(90, name="Title", render=title_scene),
-    @ui.SeriesItem::new(180, name="Dots", render=dots_scene),
-    @ui.SeriesItem::new(90, name="Bars", render=bars_scene),
+    @ui.SeriesItem(90, name="Title", render=title_scene),
+    @ui.SeriesItem(180, name="Dots", render=dots_scene),
+    @ui.SeriesItem(90, name="Bars", render=bars_scene),
   ])
 }
 
 ///|
 fn main {
-  let comp = @ui.Composition::new(
+  let comp = @ui.Composition(
     id="HelloMoonBit",
     width=1920,
     height=1080,

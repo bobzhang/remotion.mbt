@@ -96,7 +96,7 @@ fn Fake::dump(self : Fake) -> String {
 ///|
 test "renders elements, text, styles and placeholders" {
   let root = Fake::make("root")
-  let renderer = @ui.DomRenderer::new(root)
+  let renderer = @ui.DomRenderer(root)
   renderer.render(
     @ui.fragment([
       @ui.h("div", attrs=[("class", "a")], style=[("fontSize", "12px")], children=[
@@ -116,7 +116,7 @@ test "renders elements, text, styles and placeholders" {
 ///|
 test "patching reuses nodes and only changes what differs" {
   let root = Fake::make("root")
-  let renderer = @ui.DomRenderer::new(root)
+  let renderer = @ui.DomRenderer(root)
   let view = (label : String, color : String) => {
     @ui.h("p", style=[("color", color)], children=[@ui.text(label)])
   }
@@ -144,7 +144,7 @@ test "patching reuses nodes and only changes what differs" {
 ///|
 test "an appearing sequence does not shift its siblings onto other nodes" {
   let root = Fake::make("root")
-  let renderer = @ui.DomRenderer::new(root)
+  let renderer = @ui.DomRenderer(root)
   let a = @ui.h("a")
   let b = @ui.h("b")
   renderer.render(@ui.fragment([a, Empty, b]))
@@ -160,7 +160,7 @@ test "an appearing sequence does not shift its siblings onto other nodes" {
 ///|
 test "svg namespace reaches descendants but not foreignObject content" {
   let root = Fake::make("root")
-  let renderer = @ui.DomRenderer::new(root)
+  let renderer = @ui.DomRenderer(root)
   renderer.render(
     @ui.h("svg", children=[
       @ui.h("circle"),
@@ -178,7 +178,7 @@ test "svg namespace reaches descendants but not foreignObject content" {
 test "replaces nodes whose kind changes and drops extra children" {
   let root = Fake::make("root")
   root.children.push(Fake::make("old"))
-  let renderer = @ui.DomRenderer::new(root)
+  let renderer = @ui.DomRenderer(root)
   assert_eq(root.children.length(), 0)
   renderer.render(@ui.fragment([@ui.h("a"), @ui.h("b"), @ui.text("c")]))
   renderer.render(@ui.fragment([@ui.text("x"), @ui.h("b")]))

@@ -161,7 +161,7 @@ pub struct DomRenderer[N] {
 ///|
 /// Creates a renderer that owns the children of `container` (it removes
 /// whatever is there).
-pub fn[N : HostNode] DomRenderer::new(container : N) -> DomRenderer[N] {
+pub fn[N : HostNode] DomRenderer::DomRenderer(container : N) -> DomRenderer[N] {
   remove_all_children(container)
   { container, previous: [], }
 }

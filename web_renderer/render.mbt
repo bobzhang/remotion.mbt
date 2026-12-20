@@ -127,10 +127,10 @@ pub async fn render_media_on_web(
   ).wait()
   defer encoder.close()
   let canvas = Canvas::new(width, height)
-  let inliner = Inliner::new()
+  let inliner = Inliner()
   let css = @fonts.registered_font_css()
   let audio_frames = []
-  let videos = VideoFrames::new(fps)
+  let videos = VideoFrames(fps)
   let keyframe_every = (keyframe_interval_in_seconds * fps)
     .round()
     .to_int()
@@ -180,9 +180,9 @@ pub async fn render_still_on_web(
   let (frame, _) = checked_range(Some((frame, frame)), cfg.duration_in_frames)
   let canvas = Canvas::new(scaled(cfg.width, scale), scaled(cfg.height, scale))
   let svg = frame_svg(
-    VideoFrames::new(cfg.fps).replace(composition.render_frame(frame)),
+    VideoFrames(cfg.fps).replace(composition.render_frame(frame)),
     cfg,
-    Inliner::new(),
+    Inliner(),
     @fonts.registered_font_css(),
   )
   canvas.draw_svg(svg).wait()

@@ -10,7 +10,7 @@ struct TransitionTiming {
 ///|
 /// A custom timing. `duration_in_frames` receives the fps; `progress`
 /// receives the frame (relative to the start of the transition) and the fps.
-pub fn TransitionTiming::new(
+pub fn TransitionTiming::TransitionTiming(
   duration_in_frames~ : (Double) -> Double raise?,
   progress~ : (Double, Double) -> Double raise?,
 ) -> TransitionTiming {

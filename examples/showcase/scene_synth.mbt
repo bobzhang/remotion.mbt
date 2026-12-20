@@ -43,7 +43,7 @@ fn mountains(
 fn synth_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   let f = ctx.current_frame()
   let rise = ctx.spring(
-    config=@core.SpringConfig::new(damping=200),
+    config=@core.SpringConfig(damping=200),
     duration_in_frames=60,
   )
   let sun_r = 280.0

@@ -261,7 +261,7 @@ test "Easing Bounce > Easing Out" {
 
 ///|
 test "Easing spring > matches a duration-stretched spring" {
-  let config = @core.SpringConfig::new(damping=12, mass=0.8, stiffness=150)
+  let config = @core.SpringConfig(damping=12, mass=0.8, stiffness=150)
   let easing = @core.Easing::spring(damping=12, mass=0.8, stiffness=150)
   for t in [0.1, 0.25, 0.5, 0.75, 0.9] {
     assert_eq(
@@ -273,7 +273,7 @@ test "Easing spring > matches a duration-stretched spring" {
 
 ///|
 test "Easing spring > supports a custom rest threshold" {
-  let config = @core.SpringConfig::new(damping=200, mass=1, stiffness=100)
+  let config = @core.SpringConfig(damping=200, mass=1, stiffness=100)
   let duration_rest_threshold = 0.1
   let easing = @core.Easing::spring(
     damping=200,
@@ -297,7 +297,7 @@ test "Easing spring > supports a custom rest threshold" {
 
 ///|
 test "Easing spring > can leave a spring tail after the easing duration" {
-  let config = @core.SpringConfig::new(damping=200, mass=1, stiffness=100)
+  let config = @core.SpringConfig(damping=200, mass=1, stiffness=100)
   let duration_rest_threshold = 0.1
   let easing = @core.Easing::spring(
     damping=200,

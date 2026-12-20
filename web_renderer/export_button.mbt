@@ -82,7 +82,7 @@ pub fn mount_export_button(
   filename~ : String = "video.mp4",
   on_start~ : () -> Unit = () => (),
 ) -> Unit {
-  let panel = @ui.DomRenderer::new(container)
+  let panel = @ui.DomRenderer(container)
   let state = Ref(Idle)
   let show = (next : ExportState) => {
     state.val = next

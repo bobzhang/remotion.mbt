@@ -59,7 +59,7 @@ fn morph_progress(g : Double, k : Int32) -> Double raise {
     @core.spring(
       frame=dt,
       fps=30,
-      config=@core.SpringConfig::new(damping=12, mass=0.6),
+      config=@core.SpringConfig(damping=12, mass=0.6),
     )
   }
 }

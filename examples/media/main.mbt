@@ -45,7 +45,7 @@ fn caption(text : String) -> @ui.Node {
 fn media(ctx : @ui.Ctx) -> @ui.Node raise {
   let f = ctx.current_frame()
   let pop = (delay : Double) => {
-    ctx.spring(config=@core.SpringConfig::new(damping=13), delay~)
+    ctx.spring(config=@core.SpringConfig(damping=13), delay~)
   }
   let title = pop(0)
   let fade = ctx.interpolate([0, 15], [0, 1], extrapolate=Clamp)
@@ -184,7 +184,7 @@ async fn load_fonts() -> Unit {
 ///|
 async fn main {
   load_fonts()
-  let composition = @ui.Composition::new(
+  let composition = @ui.Composition(
     id="Media",
     width=1280,
     height=720,

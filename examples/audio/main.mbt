@@ -27,7 +27,7 @@ fn card(
   detail : String,
   index : Int32,
 ) -> @ui.Node raise {
-  let p = ctx.spring(config=@core.SpringConfig::new(damping=12))
+  let p = ctx.spring(config=@core.SpringConfig(damping=12))
   let x = 130.0 + index.to_double() * 265.0
   @ui.h(
     "div",
@@ -159,7 +159,7 @@ fn sound(ctx : @ui.Ctx) -> @ui.Node raise {
   // The finale: a chime, and the caption it rings in.
   children.push(
     @ui.sequence(ctx, from=180.0, render=ctx => {
-      let p = ctx.spring(config=@core.SpringConfig::new(damping=10))
+      let p = ctx.spring(config=@core.SpringConfig(damping=10))
       @ui.fragment([
         @ui.audio(ctx, "assets/chime.wav", volume=0.5),
         @ui.h(
@@ -190,7 +190,7 @@ fn sound(ctx : @ui.Ctx) -> @ui.Node raise {
 
 ///|
 fn main {
-  let composition = @ui.Composition::new(
+  let composition = @ui.Composition(
     id="Sound",
     width=1280,
     height=720,

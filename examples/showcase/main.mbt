@@ -108,7 +108,7 @@ fn total_frames() -> Int32 {
 
 ///|
 fn main {
-  let composition = @ui.Composition::new(
+  let composition = @ui.Composition(
     id="Showcase",
     width=1920,
     height=1080,

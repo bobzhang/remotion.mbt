@@ -11,7 +11,7 @@ fn panel(
 ) -> @ui.Node raise {
   let s = ctx.spring(
     delay=8.0 + index.to_double() * 6.0,
-    config=@core.SpringConfig::new(damping=14),
+    config=@core.SpringConfig(damping=14),
   )
   @ui.h(
     "div",
@@ -135,7 +135,7 @@ fn bars(ctx : @ui.Ctx) -> @ui.Node raise {
     let (name, value) = row
     let s = ctx.spring(
       delay=26.0 + i.to_double() * 5.0,
-      config=@core.SpringConfig::new(damping=11),
+      config=@core.SpringConfig(damping=11),
     )
     let h = 400.0 * value / 7718.0 * s.max(0.0)
     let x = 50.0 + i.to_double() * 96.0
@@ -182,7 +182,7 @@ fn spring_curve() -> String raise {
       let v = @core.spring(
         frame=i.to_double(),
         fps=30,
-        config=@core.SpringConfig::new(damping=6),
+        config=@core.SpringConfig(damping=6),
       )
       pts.push((40.0 + i.to_double() * 4.6, 470.0 - v * 300.0))
     }

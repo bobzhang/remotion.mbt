@@ -110,7 +110,7 @@ pub struct SeriesItem {
 
 ///|
 /// Creates a `<Series.Sequence>`.
-pub fn SeriesItem::new(
+pub fn SeriesItem::SeriesItem(
   duration_in_frames : Double,
   offset~ : Double = 0.0,
   playback_rate~ : Double = 1.0,

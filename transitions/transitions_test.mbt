@@ -5,7 +5,7 @@ fn render_at(
   frame : Int32,
   content : (@ui.Ctx) -> @ui.Node raise,
 ) -> String raise {
-  let comp = @ui.Composition::new(
+  let comp = @ui.Composition(
     id="T",
     width=1920,
     height=1080,

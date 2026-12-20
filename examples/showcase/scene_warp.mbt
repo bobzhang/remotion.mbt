@@ -60,7 +60,7 @@ fn warp_scene(ctx : @ui.Ctx) -> @ui.Node raise {
   let flash = ctx.interpolate([62, 74, 92], [0, 1, 0], extrapolate=Clamp)
   let logo = ctx.spring(
     delay=76,
-    config=@core.SpringConfig::new(damping=10, mass=0.8),
+    config=@core.SpringConfig(damping=10, mass=0.8),
   )
   let command = "moon add bobzhang/remotion"
   let typed = ctx

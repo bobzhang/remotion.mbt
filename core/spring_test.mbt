@@ -104,7 +104,7 @@ test "Should apply delay in the right order" {
 
 ///|
 test "weird case" {
-  let config = @core.SpringConfig::new(damping=200)
+  let config = @core.SpringConfig(damping=200)
   let val = @core.spring(
     fps=30,
     frame=12 * 30,
@@ -127,7 +127,7 @@ test "weird case" {
 
 ///|
 test "spring should not end too early" {
-  let config = @core.SpringConfig::new(damping=200)
+  let config = @core.SpringConfig(damping=200)
   assert_true(@core.spring(fps=30, frame=9, config~, duration_in_frames=10) < 1)
   assert_close(
     @core.spring(fps=30, frame=10, config~, duration_in_frames=10),
@@ -143,7 +143,7 @@ test "from / to" {
       frame=10,
       from=0,
       to=200,
-      config=@core.SpringConfig::new(damping=200),
+      config=@core.SpringConfig(damping=200),
     ),
     169.082,
   )
@@ -161,7 +161,7 @@ fn check_undefined_config_falls_back(
     @core.spring(
       fps~,
       frame=10,
-      config=@core.SpringConfig::new(damping=10, mass=1, stiffness=100),
+      config=@core.SpringConfig(damping=10, mass=1, stiffness=100),
     ),
   )
   assert_eq(value, @core.spring(fps~, frame=10))

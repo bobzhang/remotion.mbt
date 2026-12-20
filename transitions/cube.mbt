@@ -8,7 +8,7 @@ pub fn cube(
   direction~ : SlideDirection,
   perspective~ : Double = 1000,
 ) -> TransitionPresentation {
-  TransitionPresentation::new((p, children) => {
+  TransitionPresentation((p, children) => {
     let towards_negative = direction is (FromRight | FromTop)
     let start_rotation = if towards_negative { 90.0 } else { -90.0 }
     let end_rotation = if towards_negative { -90.0 } else { 90.0 }

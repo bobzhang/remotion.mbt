@@ -156,7 +156,7 @@ pub fn Player::mount(
   let player = {
     composition,
     stage,
-    renderer: DomRenderer::new(stage),
+    renderer: DomRenderer(stage),
     frame: initial_frame,
     playing: false,
     loop_,
@@ -207,7 +207,7 @@ fn Player::build_controls(self : Player, container : DomNode) -> Unit {
     false,
   )
   HostNode::append_child(container, bar)
-  let controls = DomRenderer::new(bar)
+  let controls = DomRenderer(bar)
   controls.render(self.controls_view())
   let button = HostNode::child_at(bar, 0)
   let seek = HostNode::child_at(bar, 1)
